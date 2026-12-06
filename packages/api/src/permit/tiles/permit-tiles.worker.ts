@@ -48,14 +48,24 @@ export class PermitTilesWorker {
 
       if (targets.length === 0) continue;
 
-      const written = await this.permitTilesService.derive(targets);
+      for (const range of groupTimesIntoRanges(targets)) {
+        for (const chunk of chunkDateRange(range, CHUNK_HOURS)) {
+          await ensureActive(job);
 
-      this.logger.log({
-        msg: 'Derived {count} permits across {hours} hours in {range}',
-        count: written,
-        hours: targets.length,
-        range: { start: dateRange.startDate, end: dateRange.endDate },
-      });
+          const hours = targets.filter(
+            (time) => time >= chunk.startDate && time < chunk.endDate,
+          );
+
+          const written = await this.permitTilesService.derive(hours);
+
+          this.logger.log({
+            msg: 'Derived {count} permits across {hours} hours in {range}',
+            count: written,
+            hours: hours.length,
+            range: { start: chunk.startDate, end: chunk.endDate },
+          });
+        }
+      }
     }
   }
 
