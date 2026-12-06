@@ -1,5 +1,6 @@
 import {
   TagRelationshipStatus,
+  hasCreationDate,
   parseTagRelationshipStatus,
 } from './tag-relationship';
 
@@ -52,5 +53,18 @@ describe('parseTagRelationshipStatus', () => {
     expect(() => parseTagRelationshipStatus('pending: whatever')).toThrow(
       'Unknown tag relationship status: pending: whatever',
     );
+  });
+});
+
+describe('hasCreationDate', () => {
+  it('keeps only relationships with a creation date', () => {
+    const relationships = [
+      { id: 1, created_at: null },
+      { id: 2, created_at: new Date('2024-01-01T00:00:00Z') },
+    ];
+
+    expect(relationships.filter(hasCreationDate).map(({ id }) => id)).toEqual([
+      2,
+    ]);
   });
 });

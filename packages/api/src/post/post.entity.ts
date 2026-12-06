@@ -38,8 +38,8 @@ export class PostEntity extends LabelLink {
   @Column({ type: 'timestamptz' })
   createdAt: Date;
 
-  @Column({ type: 'timestamptz' })
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  updatedAt: Date | null;
 
   @Column({ type: 'text', nullable: true })
   file: string | null;

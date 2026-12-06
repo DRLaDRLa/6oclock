@@ -16,20 +16,20 @@ export class PostVersionEntity extends LabelLink {
   @Column({ type: 'int' })
   postId: number;
 
-  @Column({ type: 'text' })
-  description: string;
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
 
   @Column({ type: 'boolean' })
   descriptionChanged: boolean;
 
-  @Column({ type: 'simple-enum', enum: PostRating })
-  rating: PostRating;
+  @Column({ type: 'simple-enum', enum: PostRating, nullable: true })
+  rating: PostRating | null;
 
   @Column({ type: 'boolean' })
   ratingChanged: boolean;
 
-  @Column({ type: 'text' })
-  source: string;
+  @Column({ type: 'text', nullable: true })
+  source: string | null;
 
   @Column({ type: 'boolean' })
   sourceChanged: boolean;

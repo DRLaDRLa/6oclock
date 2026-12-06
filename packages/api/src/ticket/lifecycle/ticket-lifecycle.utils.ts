@@ -8,7 +8,7 @@ export interface TicketEvent {
   created_at: Date;
   action: ModActionAction;
   status: string | null;
-  creator_id: number;
+  creator_id: number | null;
 }
 
 export const reconstructTicketLives = (
@@ -33,7 +33,7 @@ export const reconstructTicketLives = (
 
   for (const event of events) {
     const life = lives.get(event.ticket_id);
-    if (!life) continue;
+    if (!life || event.creator_id === null) continue;
 
     if (event.action === ModActionAction.ticket_claim) {
       life.claimedAt ??= event.created_at;

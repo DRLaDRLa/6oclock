@@ -24,7 +24,7 @@ const refName = (value: unknown): string | undefined =>
 
 // Query parameters the request interceptor owns. They must not reach callers,
 // or a caller could ask for a format the response type does not describe.
-const PINNED_PARAMS = ['PostV2Flag', 'PostV2Mode'];
+const PINNED_PARAMS = ['PostV1Flag', 'PostV2Mode'];
 
 // Promote an inline `array of $ref Foo` schema to a named component `FooList`.
 // Orval emits `unknown` for inline array schemas at response level;

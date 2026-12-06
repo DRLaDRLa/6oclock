@@ -11,6 +11,8 @@ import { SessionService } from './session.service';
 
 const FALLBACK_ACCESS_TTL_MS = 15 * 60 * 1000;
 
+const NOW = new Date('2026-06-01T12:00:00Z');
+
 const settle = (): Promise<void> =>
   new Promise((resolve) => setImmediate(resolve));
 
@@ -39,6 +41,7 @@ describe('SessionService', () => {
   let sealedToken: string;
 
   beforeEach(async () => {
+    jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate'] });
     dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-service-'));
     process.env['DATA_DIR'] = dataDir;
     sealedToken = seal('a-refresh-token');
@@ -290,8 +293,6 @@ describe('SessionService', () => {
 
   describe('purgeExpired', () => {
     it('deletes every session already past its expiry', async () => {
-      jest.useFakeTimers().setSystemTime(new Date('2026-06-01T12:00:00Z'));
-
       await service.purgeExpired();
 
       const where = remove.mock.calls[0]![0] as {
@@ -299,9 +300,7 @@ describe('SessionService', () => {
       };
 
       expect(where.expiresAt.type).toBe('lessThanOrEqual');
-      expect(where.expiresAt.value.getTime()).toBe(
-        new Date('2026-06-01T12:00:00Z').getTime(),
-      );
+      expect(where.expiresAt.value.getTime()).toBe(NOW.getTime());
     });
   });
 });

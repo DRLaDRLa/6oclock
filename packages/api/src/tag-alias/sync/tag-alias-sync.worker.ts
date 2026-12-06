@@ -7,6 +7,7 @@ import {
   LoopGuard,
   PartialDateRange,
   convertKeysToCamelCase,
+  hasCreationDate,
   logContiguityGaps,
   logOrderFetch,
   logOrderResult,
@@ -75,10 +76,11 @@ export class TagAliasSyncWorker {
           ),
         );
 
-        results.push(...result);
+        const dated = result.filter(hasCreationDate);
+        results.push(...dated);
 
         const stored = await this.tagAliasSyncService.save(
-          result.map((alias) => TagAliasEntity.fromTagAlias(alias)),
+          dated.map((alias) => TagAliasEntity.fromTagAlias(alias)),
         );
 
         logOrderResult(this.logger, this.type, stored);
@@ -155,11 +157,13 @@ export class TagAliasSyncWorker {
         );
 
         const updated = await this.tagAliasSyncService.countUpdated(
-          result.map(convertKeysToCamelCase),
+          result.filter(hasCreationDate).map(convertKeysToCamelCase),
         );
 
         await this.tagAliasSyncService.save(
-          result.map((alias) => TagAliasEntity.fromTagAlias(alias)),
+          result
+            .filter(hasCreationDate)
+            .map((alias) => TagAliasEntity.fromTagAlias(alias)),
         );
 
         this.logger.log(`Found ${updated} updated tag aliases`);

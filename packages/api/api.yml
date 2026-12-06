@@ -1,7 +1,7 @@
 openapi: '3.0.3'
 info:
   title: 'floofgens API'
-  version: '2da4b89799b7799a4920adfe14112939976b4fcd'
+  version: 'd872fa21eb271e8038188cd7a9fb4b676af395f9'
   description: |
     An API for accessing user information and other resources on floofgens.
 
@@ -33,9 +33,9 @@ paths:
       description: |
         Returns a list of posts filtered by tags.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "posts": [...] }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "posts": [...] }` is returned instead.
       parameters:
         - name: 'page'
           in: 'query'
@@ -55,7 +55,7 @@ paths:
           description: 'Filter posts by tags'
           schema:
             type: 'string'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -67,7 +67,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'posts'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post array is wrapped under `posts`.'
+                    description: 'Legacy response (when `v1=true`). The post array is wrapped under `posts`.'
                     properties:
                       posts:
                         type: 'array'
@@ -76,19 +76,19 @@ paths:
                   - type: 'array'
                     x-format: 'v2'
                     x-mode: 'basic'
-                    description: 'v2 basic format response (when `v2=true` and `mode` is unset or `basic`).'
+                    description: 'v2 basic format response (default, when `mode` is unset or `basic`).'
                     items:
                       $ref: '#/components/schemas/BasicPost'
                   - type: 'array'
                     x-format: 'v2'
                     x-mode: 'extended'
-                    description: 'v2 extended format response (when `v2=true` and `mode=extended`).'
+                    description: 'v2 extended format response (when `mode=extended`).'
                     items:
                       $ref: '#/components/schemas/Post'
                   - type: 'array'
                     x-format: 'v2'
                     x-mode: 'thumbnail'
-                    description: 'v2 thumbnail format response (when `v2=true` and `mode=thumbnail`).'
+                    description: 'v2 thumbnail format response (when `mode=thumbnail`).'
                     items:
                       $ref: '#/components/schemas/ThumbnailPost'
         400:
@@ -105,9 +105,9 @@ paths:
       description: |
         Returns detailed information about a specific post identified by its ID.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "post": {...} }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "post": {...} }` is returned instead.
       parameters:
         - name: 'id'
           in: 'path'
@@ -115,7 +115,7 @@ paths:
           description: 'The unique ID of the post to retrieve'
           schema:
             type: 'integer'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -127,7 +127,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post is wrapped under `post`.'
+                    description: 'Legacy response (when `v1=true`). The post is wrapped under `post`.'
                     properties:
                       post:
                         $ref: '#/components/schemas/LegacyPost'
@@ -158,9 +158,9 @@ paths:
         `tag_string_diff` takes precedence over `tag_string`, and `source_diff`
         over `source`.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "post": {...} }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "post": {...} }` is returned instead.
       parameters:
         - name: 'id'
           in: 'path'
@@ -168,7 +168,7 @@ paths:
           description: 'The unique ID of the post to update'
           schema:
             type: 'integer'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       requestBody:
         required: true
@@ -186,7 +186,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post is wrapped under `post`.'
+                    description: 'Legacy response (when `v1=true`). The post is wrapped under `post`.'
                     properties:
                       post:
                         $ref: '#/components/schemas/LegacyPost'
@@ -862,7 +862,7 @@ paths:
       tags:
         - 'user_name_change_requests'
       summary: "Change the current user's name"
-      description: 'Files a name change request for the authenticated user, which is applied immediately.'
+      description: 'Files a name change request for the authenticated user, which is applied immediately. Requires reauthentication.'
       requestBody:
         required: true
         content:
@@ -1234,8 +1234,8 @@ paths:
       responses:
         204:
           description: 'The updated ticket'
-        422:
-          description: 'Validation error'
+        302:
+          description: 'Redirect to the ticket when the update is invalid'
         403:
           description: 'Access denied'
   /tickets/{id}/claim.json:
@@ -1438,10 +1438,10 @@ paths:
       responses:
         204:
           description: 'The updated appeal'
+        302:
+          description: 'Redirect to the appeal when the update is invalid or the appeal is claimed by someone else'
         403:
           description: 'Access denied'
-        422:
-          description: 'Validation error'
   /appeals/{id}/claim.json:
     post:
       operationId: 'claimAppeal'
@@ -1801,6 +1801,12 @@ paths:
           description: 'Filter uploads by status'
           schema:
             $ref: '#/components/schemas/GetUploadsSearchStatus'
+        - name: 'search[error_message]'
+          in: 'query'
+          required: false
+          description: 'Filter uploads by error message, where `*` is the wildcard'
+          schema:
+            type: 'string'
         - name: 'search[created_at]'
           in: 'query'
           required: false
@@ -1832,7 +1838,7 @@ paths:
       tags:
         - 'uploads'
       summary: 'Upload a post'
-      description: "Creates a new upload from either a file or a direct URL. On success the created post's ID is returned."
+      description: 'Creates a new upload from either a file or a direct URL. A queued upload reports its progress at `GET /uploads/{id}.json`.'
       requestBody:
         required: true
         content:
@@ -1841,7 +1847,7 @@ paths:
               $ref: '#/components/schemas/CreateUploadBody'
       responses:
         200:
-          description: 'The upload succeeded and a post was created'
+          description: 'The upload was accepted, and either created a post or was queued'
           content:
             application/json:
               schema:
@@ -1851,12 +1857,17 @@ paths:
                     type: 'boolean'
                   location:
                     type: 'string'
+                    description: 'The created post, or the upload while it is queued'
                   post_id:
                     type: 'integer'
+                    description: 'The created post, absent while the upload is queued'
+                  upload_id:
+                    type: 'integer'
+                    description: 'The upload'
         403:
           description: "Access denied, uploads are disabled, or a field above the requester's level was sent"
         412:
-          description: 'The upload was rejected as invalid, errored, or a duplicate'
+          description: 'The upload was rejected as invalid, failed, or a duplicate'
           content:
             application/json:
               schema:
@@ -1879,11 +1890,11 @@ paths:
   /uploads/{id}.json:
     get:
       operationId: 'getUpload'
-      x-access-level: 'staff'
+      x-access-level: 'member'
       tags:
         - 'uploads'
       summary: 'Get an upload by ID'
-      description: 'Returns detailed information about a specific upload identified by its ID.'
+      description: 'Returns detailed information about a specific upload identified by its ID. Members can only view their own uploads, staff can view any.'
       parameters:
         - name: 'id'
           in: 'path'
@@ -1898,6 +1909,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Upload'
+        403:
+          description: 'The upload belongs to another user'
         404:
           description: 'Upload not found'
         500:
@@ -1941,12 +1954,6 @@ paths:
           description: 'Filter post flags by post ID'
           schema:
             type: 'integer'
-        - name: 'search[type]'
-          in: 'query'
-          required: false
-          description: 'Filter post flags by type (e.g., flag or deletion)'
-          schema:
-            $ref: '#/components/schemas/PostFlagType'
         - name: 'search[is_resolved]'
           in: 'query'
           required: false
@@ -2002,7 +2009,7 @@ paths:
       tags:
         - 'post_flags'
       summary: 'Create a post flag'
-      description: 'Creates a new flag or deletion request for a post.'
+      description: 'Creates a new flag for a post.'
       requestBody:
         required: true
         content:
@@ -2044,6 +2051,144 @@ paths:
           description: 'Post flag not found'
         500:
           description: 'Server error'
+  /post_deletions.json:
+    get:
+      operationId: 'getPostDeletions'
+      x-access-level: 'anonymous'
+      tags:
+        - 'post_deletions'
+      summary: 'Get a list of post deletions'
+      description: |
+        Returns a list of post deletions based on search criteria.
+
+        Only deletions that were not undone are listed, unless `search[is_undeleted]`,
+        `search[undeleted_at]`, `search[id]` or `search[post_id]` is given.
+      parameters:
+        - name: 'page'
+          in: 'query'
+          required: false
+          description: 'The page number to retrieve'
+          schema:
+            type: 'integer'
+        - name: 'limit'
+          in: 'query'
+          required: false
+          description: 'The number of post deletions to retrieve per page'
+          schema:
+            type: 'integer'
+        - name: 'search[reason_matches]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by matching reason text'
+          schema:
+            type: 'string'
+        - name: 'search[deleter_name]'
+          in: 'query'
+          required: false
+          description: "Filter post deletions by the deleter's username"
+          schema:
+            type: 'string'
+        - name: 'search[deleter_id]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by deleter ID'
+          schema:
+            type: 'integer'
+        - name: 'search[uploader_name]'
+          in: 'query'
+          required: false
+          description: "Filter post deletions by the post uploader's username"
+          schema:
+            type: 'string'
+        - name: 'search[uploader_id]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by the post uploader ID'
+          schema:
+            type: 'integer'
+        - name: 'search[post_id]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by post ID, or a comma-separated list of post IDs'
+          schema:
+            type: 'string'
+        - name: 'search[post_tags_match]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by matching post tags (members only)'
+          schema:
+            type: 'string'
+        - name: 'search[is_undeleted]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by whether they were undone. `any` lists both.'
+          schema:
+            type: 'string'
+            enum:
+              - 'true'
+              - 'false'
+              - 'any'
+        - name: 'search[undeleted_at]'
+          in: 'query'
+          required: false
+          description: 'Filter undone post deletions by when they were undone'
+          schema:
+            type: 'string'
+        - name: 'search[ip_addr]'
+          in: 'query'
+          required: false
+          description: "Filter post deletions by the deleter's IP address or subnet (admin only)"
+          schema:
+            type: 'string'
+        - name: 'search[created_at]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by creation date'
+          schema:
+            type: 'string'
+        - name: 'search[id]'
+          in: 'query'
+          required: false
+          description: 'Filter post deletions by deletion ID'
+          schema:
+            type: 'string'
+      responses:
+        200:
+          description: 'A list of post deletions matching the search criteria'
+          content:
+            application/json:
+              schema:
+                type: 'array'
+                items:
+                  $ref: '#/components/schemas/PostDeletion'
+        400:
+          description: 'Invalid request parameters'
+        500:
+          description: 'Server error'
+  /post_deletions/{id}.json:
+    get:
+      operationId: 'getPostDeletion'
+      x-access-level: 'anonymous'
+      tags:
+        - 'post_deletions'
+      summary: 'Get a post deletion by ID'
+      description: 'Returns a specific post deletion identified by its ID.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The unique ID of the post deletion to retrieve'
+          schema:
+            type: 'integer'
+      responses:
+        200:
+          description: 'Successful response containing post deletion details'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDeletion'
+        404:
+          description: 'Post deletion not found'
   /post_versions.json:
     get:
       operationId: 'getPostVersions'
@@ -2787,6 +2932,227 @@ paths:
           description: 'Approval failed'
         403:
           description: 'Access denied'
+  /saved_searches.json:
+    get:
+      operationId: 'getSavedSearches'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: "Get the current user's saved searches"
+      description: "Returns the current user's saved searches, the tag subscription search first."
+      responses:
+        200:
+          description: 'The saved searches'
+          content:
+            application/json:
+              schema:
+                type: 'array'
+                items:
+                  $ref: '#/components/schemas/SavedSearch'
+        403:
+          description: 'Access denied'
+    post:
+      operationId: 'createSavedSearch'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: 'Save a search'
+      description: 'Saves a search for the current user. A user can have up to 250 saved searches, of which 50 can be tracked.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveSearchBody'
+      responses:
+        200:
+          description: 'The saved search'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearch'
+        403:
+          description: 'Access denied'
+        422:
+          description: 'Validation error'
+  /saved_searches/{id}.json:
+    get:
+      operationId: 'getSavedSearch'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: 'Get a saved search'
+      description: "Returns one of the current user's saved searches."
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The ID of the saved search'
+          schema:
+            type: 'integer'
+      responses:
+        200:
+          description: 'The saved search'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearch'
+        403:
+          description: 'Access denied'
+        404:
+          description: 'Saved search not found'
+    put:
+      operationId: 'updateSavedSearch'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: 'Update a saved search'
+      description: 'Updates one of the current user''s saved searches.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The ID of the saved search'
+          schema:
+            type: 'integer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveSearchBody'
+      responses:
+        200:
+          description: 'The updated saved search'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearch'
+        403:
+          description: 'Access denied, or the saved search is the tag subscription search'
+        404:
+          description: 'Saved search not found'
+        422:
+          description: 'Validation error'
+    delete:
+      operationId: 'deleteSavedSearch'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: 'Delete a saved search'
+      description: 'Deletes one of the current user''s saved searches. Deleting the tag subscription search also removes every tag subscription.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The ID of the saved search'
+          schema:
+            type: 'integer'
+      responses:
+        204:
+          description: 'Saved search deleted'
+        403:
+          description: 'Access denied'
+        404:
+          description: 'Saved search not found'
+  /saved_searches/badge.json:
+    get:
+      operationId: 'getSavedSearchBadge'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: 'Get the new post count across tracked saved searches'
+      description: 'Returns the number of new posts across the current user''s tracked saved searches.'
+      responses:
+        200:
+          description: 'The new post count'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearchBadge'
+        403:
+          description: 'Access denied'
+  /saved_searches/mark_all_seen.json:
+    post:
+      operationId: 'markAllSavedSearchesSeen'
+      x-access-level: 'member'
+      tags:
+        - 'saved_searches'
+      summary: 'Mark all tracked saved searches as seen'
+      description: 'Marks every post matching the current user''s tracked saved searches as seen.'
+      responses:
+        204:
+          description: 'All tracked saved searches marked as seen'
+        403:
+          description: 'Access denied'
+  /tag_subscriptions.json:
+    get:
+      operationId: 'getTagSubscriptions'
+      x-access-level: 'member'
+      tags:
+        - 'tag_subscriptions'
+      summary: "Get the current user's tag subscriptions"
+      description: 'Returns every tag subscription of the current user, ordered by tag name.'
+      responses:
+        200:
+          description: 'The tag subscriptions'
+          content:
+            application/json:
+              schema:
+                type: 'array'
+                items:
+                  $ref: '#/components/schemas/TagSubscription'
+        403:
+          description: 'Access denied'
+    post:
+      operationId: 'createTagSubscriptions'
+      x-access-level: 'member'
+      tags:
+        - 'tag_subscriptions'
+      summary: 'Subscribe to tags'
+      description: |
+        Subscribes the current user to the given tags, following aliases. A user can
+        subscribe to up to 500 tags. Tags that do not exist, are already subscribed to,
+        or are over the limit are skipped.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTagSubscriptionsBody'
+      responses:
+        200:
+          description: 'The added subscriptions and the skipped tags'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagSubscriptionsResult'
+        403:
+          description: 'Access denied'
+        422:
+          description: 'A saved search is named `subscriptions`'
+  /tag_subscriptions/{id}.json:
+    delete:
+      operationId: 'deleteTagSubscription'
+      x-access-level: 'member'
+      tags:
+        - 'tag_subscriptions'
+      summary: 'Unsubscribe from a tag'
+      description: 'Deletes one of the current user''s tag subscriptions.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The ID of the tag subscription'
+          schema:
+            type: 'integer'
+      responses:
+        204:
+          description: 'Tag subscription deleted'
+        403:
+          description: 'Access denied'
+        404:
+          description: 'Tag subscription not found'
   /tag_aliases.json:
     get:
       operationId: 'getTagAliases'
@@ -3153,8 +3519,8 @@ paths:
       description: |
         Returns a list of post events filtered by various criteria.
 
-        When `v2=true`, the response is an unwrapped array. Otherwise the array is
-        wrapped under `post_events`.
+        The response is an unwrapped array. When `v1=true`, the array is
+        wrapped under `post_events` instead.
       parameters:
         - name: 'page'
           in: 'query'
@@ -3204,7 +3570,7 @@ paths:
           description: 'Filter by event ID'
           schema:
             type: 'string'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
       responses:
         200:
           description: 'A list of post events matching the search criteria'
@@ -3215,7 +3581,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post_events'
-                    description: 'Legacy response (default). The array is wrapped under `post_events`.'
+                    description: 'Legacy response (when `v1=true`). The array is wrapped under `post_events`.'
                     properties:
                       post_events:
                         type: 'array'
@@ -3223,7 +3589,7 @@ paths:
                           $ref: '#/components/schemas/PostEvent'
                   - type: 'array'
                     x-format: 'v2'
-                    description: 'Unwrapped response (when `v2=true`).'
+                    description: 'Unwrapped response (default).'
                     items:
                       $ref: '#/components/schemas/PostEvent'
         400:
@@ -3381,7 +3747,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Artist'
+                $ref: '#/components/schemas/ArtistWithDomains'
         404:
           description: 'Artist not found'
     put:
@@ -3875,6 +4241,12 @@ paths:
           description: 'The page number for pagination'
           schema:
             type: 'integer'
+        - name: 'limit'
+          in: 'query'
+          required: false
+          description: 'The number of votes to retrieve per page'
+          schema:
+            type: 'integer'
         - name: 'search[comment_id]'
           in: 'query'
           required: false
@@ -3896,13 +4268,13 @@ paths:
         - name: 'search[comment_creator_id]'
           in: 'query'
           required: false
-          description: 'Filter by comment creator ID'
+          description: 'Filter by comment creator ID. Only applies together with `search[comment_id]`, `search[user_name]` or `search[user_id]`.'
           schema:
             type: 'integer'
         - name: 'search[comment_creator_name]'
           in: 'query'
           required: false
-          description: 'Filter by comment creator username'
+          description: 'Filter by comment creator username. Only applies together with `search[comment_id]`, `search[user_name]` or `search[user_id]`.'
           schema:
             type: 'string'
         - name: 'search[timeframe]'
@@ -4369,9 +4741,9 @@ paths:
         - name: 'search[order]'
           in: 'query'
           required: false
-          description: 'Sort order (sticky)'
+          description: 'Sort order'
           schema:
-            type: 'string'
+            $ref: '#/components/schemas/GetForumTopicsSearchOrder'
       responses:
         200:
           description: 'A list of forum topics'
@@ -5822,7 +6194,7 @@ paths:
           required: false
           description: 'Sort order'
           schema:
-            $ref: '#/components/schemas/GetArtistsSearchOrder'
+            $ref: '#/components/schemas/GetPoolsSearchOrder'
       responses:
         200:
           description: 'A list of pools'
@@ -6345,7 +6717,7 @@ paths:
       description: |
         Returns a list of posts favorited by the specified user or the current user.
 
-        Accepts the same `v2` and `mode` parameters as `/posts.json`.
+        Accepts the same `v1` and `mode` parameters as `/posts.json`.
       parameters:
         - name: 'user_id'
           in: 'query'
@@ -6365,7 +6737,7 @@ paths:
           description: 'The number of posts to retrieve per page'
           schema:
             type: 'integer'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -6428,6 +6800,8 @@ paths:
           description: 'Validation error'
         423:
           description: 'Favorites are being transferred'
+        429:
+          description: 'More than 60 favorite changes in a minute; wait and retry'
   /favorites/{id}.json:
     delete:
       operationId: 'removeFavorite'
@@ -6460,6 +6834,8 @@ paths:
           description: 'Validation error'
         423:
           description: 'Favorites are being transferred'
+        429:
+          description: 'More than 60 favorite changes in a minute; wait and retry'
   /posts/{post_id}/favorites.json:
     get:
       operationId: 'getPostFavorites'
@@ -6549,13 +6925,13 @@ paths:
         - name: 'search[post_creator_id]'
           in: 'query'
           required: false
-          description: 'Filter by post uploader ID'
+          description: 'Filter by post uploader ID. Only applies together with `search[post_id]`, `search[user_name]` or `search[user_id]`.'
           schema:
             type: 'integer'
         - name: 'search[post_creator_name]'
           in: 'query'
           required: false
-          description: 'Filter by post uploader username'
+          description: 'Filter by post uploader username. Only applies together with `search[post_id]`, `search[user_name]` or `search[user_id]`.'
           schema:
             type: 'string'
         - name: 'search[timeframe]'
@@ -6911,8 +7287,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LegacyPost'
+        409:
+          description: 'The post is already deleted'
         422:
-          description: 'Validation error'
+          description: 'The post could not be deleted, for example because its status is locked. `reason` carries the message.'
   /staff/post/posts/{id}/undelete.json:
     post:
       operationId: 'staffUndeletePost'
@@ -7640,7 +8018,7 @@ paths:
       tags:
         - 'takedowns'
       summary: 'Count posts matching a tag query'
-      description: 'Returns the count of posts matching the given tag query. Used when adding posts to a takedown by tags.'
+      description: 'Returns the count of undeleted posts matching the given tag query. Used when adding posts to a takedown by tags.'
       requestBody:
         required: true
         content:
@@ -7764,6 +8142,36 @@ paths:
           description: 'Posts removed successfully'
         403:
           description: 'Access denied'
+  /takedowns/{id}/clear_posts.json:
+    post:
+      operationId: 'clearTakedownPosts'
+      x-access-level: 'bd_staff'
+      tags:
+        - 'takedowns'
+      summary: 'Remove all posts from a takedown'
+      description: 'Removes every post from a takedown request.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The unique ID of the takedown'
+          schema:
+            type: 'integer'
+      responses:
+        200:
+          description: 'Posts removed successfully'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  removed_count:
+                    type: 'integer'
+                    description: 'Number of posts removed'
+        403:
+          description: 'Access denied'
+        404:
+          description: 'Takedown not found'
   /ip_bans.json:
     get:
       operationId: 'getIpBans'
@@ -8208,7 +8616,7 @@ paths:
       description: |
         Returns a list of popular posts for a given date and time scale.
 
-        Accepts the same `v2` and `mode` parameters as `/posts.json`.
+        Accepts the same `v1` and `mode` parameters as `/posts.json`.
       parameters:
         - name: 'date'
           in: 'query'
@@ -8223,7 +8631,7 @@ paths:
           description: 'The time scale for popularity'
           schema:
             $ref: '#/components/schemas/GetPopularPostsScale'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -8293,12 +8701,12 @@ paths:
           description: 'Minimum similarity score threshold'
           schema:
             type: 'number'
-        - name: 'v2'
+        - name: 'v1'
           in: 'query'
           required: false
-          description: 'If `"true"`, the `post` field uses the basic v2 Post format instead of the legacy serialization.'
+          description: 'If `"true"`, the `post` field uses the legacy serialization instead of the basic v2 Post format.'
           schema:
-            $ref: '#/components/schemas/GetIqdbQueryV2'
+            $ref: '#/components/schemas/GetIqdbQueryV1'
       responses:
         200:
           description: 'A list of similar image matches'
@@ -8323,12 +8731,12 @@ paths:
       summary: 'Search for similar images (POST)'
       description: 'Queries the IQDB service for visually similar images. Accepts a file upload, a URL, or a post ID.'
       parameters:
-        - name: 'v2'
+        - name: 'v1'
           in: 'query'
           required: false
-          description: 'If `"true"`, the `post` field uses the basic v2 Post format instead of the legacy serialization.'
+          description: 'If `"true"`, the `post` field uses the legacy serialization instead of the basic v2 Post format.'
           schema:
-            $ref: '#/components/schemas/GetIqdbQueryV2'
+            $ref: '#/components/schemas/GetIqdbQueryV1'
       requestBody:
         required: true
         content:
@@ -8381,6 +8789,8 @@ paths:
                 $ref: '#/components/schemas/RelatedTag'
         403:
           description: 'Access denied'
+        429:
+          description: 'More than 300 looked-up tags in a minute; wait and retry'
   /related_tag/bulk.json:
     get:
       operationId: 'getRelatedTagBulk'
@@ -8411,6 +8821,8 @@ paths:
                 $ref: '#/components/schemas/RelatedTag'
         403:
           description: 'Access denied'
+        429:
+          description: 'More than 300 looked-up tags in a minute; wait and retry'
     post:
       operationId: 'postRelatedTagBulk'
       x-access-level: 'member'
@@ -8433,14 +8845,16 @@ paths:
                 $ref: '#/components/schemas/RelatedTag'
         403:
           description: 'Access denied'
+        429:
+          description: 'More than 300 looked-up tags in a minute; wait and retry'
   /dtext_preview.json:
     post:
       operationId: 'createDtextPreview'
-      x-access-level: 'anonymous'
+      x-access-level: 'logged_in'
       tags:
         - 'utilities'
       summary: 'Preview DText formatting'
-      description: 'Renders DText markup into HTML.'
+      description: 'Renders DText markup into HTML. Limited to 20 previews per minute.'
       requestBody:
         required: true
         content:
@@ -8461,6 +8875,12 @@ paths:
                   posts:
                     type: 'object'
                     description: 'Deferred post data referenced in the DText'
+        403:
+          description: 'Not logged in'
+        413:
+          description: 'The body is longer than the wiki page size limit, or the rendered HTML is larger than 2 MB'
+        429:
+          description: 'Too many previews; wait and retry'
   /mascots.json:
     get:
       operationId: 'getMascots'
@@ -9268,36 +9688,6 @@ paths:
           description: 'Access denied'
         404:
           description: 'User not found'
-  /staff/users/alt_list.json:
-    get:
-      operationId: 'getStaffUserAltList'
-      x-access-level: 'admin'
-      tags:
-        - 'staff'
-      summary: 'List users sharing a last-seen IP address'
-      description: |
-        Returns 250 users per page, newest first, each paired with the IDs of other accounts that
-        share their last-seen IP address and logged in within the last three months.
-
-        Each entry is a two-element array: the user's ID, then the array of suspected alt IDs.
-      parameters:
-        - name: 'page'
-          in: 'query'
-          required: false
-          description: 'The page number to retrieve; clamped to 1-10000'
-          schema:
-            type: 'integer'
-      responses:
-        200:
-          description: 'Pairs of user ID and suspected alt IDs'
-          content:
-            application/json:
-              schema:
-                type: 'array'
-                items:
-                  $ref: '#/components/schemas/StaffUserAltListEntry'
-        403:
-          description: 'Access denied'
   /staff/users/{id}.json:
     put:
       operationId: 'updateStaffUser'
@@ -9764,7 +10154,7 @@ paths:
       tags:
         - 'user_name_change_requests'
       summary: 'Get a blank name change request'
-      description: 'Returns an unsaved name change request, prefilled from any supplied query parameters.'
+      description: 'Returns an unsaved name change request, prefilled from any supplied query parameters. Requires reauthentication.'
       parameters:
         - name: 'user_name_change_request[desired_name]'
           in: 'query'
@@ -9855,9 +10245,9 @@ paths:
       description: |
         Returns a single random post matching the `tags` search.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "post": {...} }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "post": {...} }` is returned instead.
       parameters:
         - name: 'tags'
           in: 'query'
@@ -9865,7 +10255,7 @@ paths:
           description: 'Restrict the random pick to posts matching these tags'
           schema:
             type: 'string'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -9877,7 +10267,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post is wrapped under `post`.'
+                    description: 'Legacy response (when `v1=true`). The post is wrapped under `post`.'
                     properties:
                       post:
                         $ref: '#/components/schemas/LegacyPost'
@@ -9930,9 +10320,9 @@ paths:
       description: |
         Enqueues an asynchronous IQDB reindex of the post and returns the post.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "post": {...} }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "post": {...} }` is returned instead.
       parameters:
         - name: 'id'
           in: 'path'
@@ -9940,7 +10330,7 @@ paths:
           description: 'The unique ID of the post to reindex'
           schema:
             type: 'integer'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -9952,7 +10342,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post is wrapped under `post`.'
+                    description: 'Legacy response (when `v1=true`). The post is wrapped under `post`.'
                     properties:
                       post:
                         $ref: '#/components/schemas/LegacyPost'
@@ -10048,9 +10438,9 @@ paths:
         post within the supplied tag search. Falls back to the given post itself
         when the search yields nothing.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "post": {...} }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "post": {...} }` is returned instead.
       parameters:
         - name: 'id'
           in: 'path'
@@ -10076,7 +10466,7 @@ paths:
           description: 'The tag search the sequence is taken from. Used when `q` is absent.'
           schema:
             type: 'string'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       responses:
         200:
@@ -10088,7 +10478,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post is wrapped under `post`.'
+                    description: 'Legacy response (when `v1=true`). The post is wrapped under `post`.'
                     properties:
                       post:
                         $ref: '#/components/schemas/LegacyPost'
@@ -10116,9 +10506,9 @@ paths:
         Adds or removes the `translation_check` and `partially_translated` tags,
         then sets either `translated` or `translation_request` to match.
 
-        When `v2=true`, the response uses the v2 Post format selected by `mode`
-        (`basic` default, `extended`, or `thumbnail`). Otherwise the legacy
-        format wrapped in `{ "post": {...} }` is returned.
+        The response uses the v2 Post format selected by `mode` (`basic`
+        default, `extended`, or `thumbnail`). When `v1=true`, the legacy format
+        wrapped in `{ "post": {...} }` is returned instead.
       parameters:
         - name: 'id'
           in: 'path'
@@ -10126,7 +10516,7 @@ paths:
           description: 'The unique ID of the post to mark'
           schema:
             type: 'integer'
-        - $ref: '#/components/parameters/PostV2Flag'
+        - $ref: '#/components/parameters/PostV1Flag'
         - $ref: '#/components/parameters/PostV2Mode'
       requestBody:
         required: true
@@ -10144,7 +10534,7 @@ paths:
                   - type: 'object'
                     x-format: 'legacy'
                     x-wrapper: 'post'
-                    description: 'Legacy response (default, or when `v2` is not "true"). The post is wrapped under `post`.'
+                    description: 'Legacy response (when `v1=true`). The post is wrapped under `post`.'
                     properties:
                       post:
                         $ref: '#/components/schemas/LegacyPost'
@@ -10525,7 +10915,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LegacyPost'
-        204:
+        422:
           description: 'The new owner could not be found, so nothing changed'
         403:
           description: 'Access denied'
@@ -10587,6 +10977,182 @@ paths:
           description: 'Post set not found'
         429:
           description: 'Too many set modifications; wait and retry'
+  /upload_url_rules.json:
+    get:
+      operationId: 'getUploadUrlRules'
+      x-access-level: 'logged_in'
+      tags:
+        - 'upload_url_rules'
+      summary: 'Get a list of upload URL rules'
+      description: 'Returns the rules that recommend a different source URL for an upload, or block it.'
+      parameters:
+        - name: 'page'
+          in: 'query'
+          required: false
+          description: 'The page number to retrieve'
+          schema:
+            type: 'integer'
+        - name: 'limit'
+          in: 'query'
+          required: false
+          description: 'The number of rules to retrieve per page'
+          schema:
+            type: 'integer'
+        - name: 'search[label]'
+          in: 'query'
+          required: false
+          description: 'Filter rules by label, case-insensitive, where `*` is the wildcard'
+          schema:
+            type: 'string'
+        - name: 'search[pattern]'
+          in: 'query'
+          required: false
+          description: 'Filter rules by pattern, case-insensitive, where `*` is the wildcard'
+          schema:
+            type: 'string'
+        - name: 'search[handling]'
+          in: 'query'
+          required: false
+          description: 'Filter rules by handling'
+          schema:
+            $ref: '#/components/schemas/UploadUrlRuleHandling'
+        - name: 'search[enabled]'
+          in: 'query'
+          required: false
+          description: 'Filter rules by whether they are enabled'
+          schema:
+            type: 'boolean'
+        - name: 'search[order]'
+          in: 'query'
+          required: false
+          description: 'Sort order'
+          schema:
+            type: 'string'
+            enum:
+              - 'label'
+              - 'updated_at'
+              - 'id_desc'
+              - 'id_asc'
+        - name: 'search[id]'
+          in: 'query'
+          required: false
+          description: 'Filter rules by ID'
+          schema:
+            type: 'string'
+      responses:
+        200:
+          description: 'A list of upload URL rules'
+          content:
+            application/json:
+              schema:
+                type: 'array'
+                items:
+                  $ref: '#/components/schemas/UploadUrlRule'
+        403:
+          description: 'Not logged in'
+    post:
+      operationId: 'createUploadUrlRule'
+      x-access-level: 'staff'
+      tags:
+        - 'upload_url_rules'
+      summary: 'Create an upload URL rule'
+      description: 'Creates an upload URL rule.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRuleBody'
+      responses:
+        302:
+          description: 'Redirect to the rule index after creating the rule'
+        403:
+          description: 'Access denied'
+        406:
+          description: 'The rule is invalid'
+  /upload_url_rules/{id}.json:
+    put:
+      operationId: 'updateUploadUrlRule'
+      x-access-level: 'staff'
+      tags:
+        - 'upload_url_rules'
+      summary: 'Update an upload URL rule'
+      description: 'Updates an upload URL rule.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The ID of the upload URL rule'
+          schema:
+            type: 'integer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRuleBody'
+      responses:
+        302:
+          description: 'Redirect to the rule index after updating the rule'
+        403:
+          description: 'Access denied'
+        404:
+          description: 'Upload URL rule not found'
+        406:
+          description: 'The rule is invalid'
+    delete:
+      operationId: 'deleteUploadUrlRule'
+      x-access-level: 'staff'
+      tags:
+        - 'upload_url_rules'
+      summary: 'Delete an upload URL rule'
+      description: 'Deletes an upload URL rule.'
+      parameters:
+        - name: 'id'
+          in: 'path'
+          required: true
+          description: 'The ID of the upload URL rule'
+          schema:
+            type: 'integer'
+      responses:
+        302:
+          description: 'Redirect to the rule index after deleting the rule'
+        403:
+          description: 'Access denied'
+        404:
+          description: 'Upload URL rule not found'
+  /upload_url_rules/check.json:
+    get:
+      operationId: 'checkUploadUrl'
+      x-access-level: 'logged_in'
+      tags:
+        - 'upload_url_rules'
+      summary: 'Check a URL against the upload URL rules'
+      description: 'Returns the rule a source URL matches. A blocking rule wins over a recommending one. Limited to 60 checks per minute.'
+      parameters:
+        - name: 'url'
+          in: 'query'
+          required: true
+          description: 'The source URL to check'
+          schema:
+            type: 'string'
+      responses:
+        200:
+          description: 'Whether the URL matches a rule, and what the rule says'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlCheck'
+        403:
+          description: 'Not logged in'
+        422:
+          description: 'The URL cannot be checked, or a rule timed out on it'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlCheckError'
+        429:
+          description: 'Too many checks; wait and retry'
   /uploads/new.json:
     get:
       operationId: 'getNewUpload'
@@ -11307,9 +11873,9 @@ paths:
         - name: 'search[order]'
           in: 'query'
           required: false
-          description: 'Sort order (sticky)'
+          description: 'Sort order'
           schema:
-            type: 'string'
+            $ref: '#/components/schemas/GetForumTopicsSearchOrder'
       responses:
         200:
           description: 'A list of forum topics'
@@ -12076,24 +12642,24 @@ paths:
       x-access-level: 'anonymous'
       tags:
         - 'artists'
-      summary: 'Show an existing artist or prepare to create a new one'
-      description: 'Redirects to the artist with the given name if one exists, otherwise returns an unsaved artist carrying the normalized name.'
+      summary: 'Get an artist by exact name'
+      description: 'Returns the artist with the given name.'
       parameters:
         - name: 'name'
           in: 'query'
           required: false
-          description: 'The artist name to look up or create'
+          description: 'The artist name to look up'
           schema:
             type: 'string'
       responses:
         200:
-          description: 'An unsaved artist carrying the normalized name'
+          description: 'The artist with the given name'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Artist'
-        302:
-          description: 'Redirect to the existing artist'
+                $ref: '#/components/schemas/ArtistWithDomains'
+        404:
+          description: 'No artist has the given name, or the name is blank'
   /artists/{id}/edit.json:
     get:
       operationId: 'editArtist'
@@ -13876,11 +14442,11 @@ components:
         server reads this from `params`, so it may also be sent in the request
         body, which `in: "query"` cannot express.
   parameters:
-    PostV2Flag:
-      name: 'v2'
+    PostV1Flag:
+      name: 'v1'
       in: 'query'
       required: false
-      description: 'If `"true"`, the response uses the v2 Post format. Otherwise the legacy format is returned.'
+      description: 'If `"true"`, the response uses the legacy Post format. Otherwise the v2 format is returned.'
       schema:
         type: 'string'
         enum:
@@ -13889,7 +14455,7 @@ components:
       name: 'mode'
       in: 'query'
       required: false
-      description: 'Selects the v2 Post payload shape. Only effective when `v2=true`. Default `basic`.'
+      description: 'Selects the v2 Post payload shape. Ignored when `v1=true`. Default `basic`.'
       schema:
         type: 'string'
         enum:
@@ -13932,6 +14498,7 @@ components:
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The last time the post was updated'
         file:
           $ref: '#/components/schemas/File'
@@ -14235,10 +14802,11 @@ components:
           description: 'Number of comments made by the user'
         flag_count:
           type: 'integer'
-          description: 'Number of flags made by the user'
+          description: 'Number of flags made by the user. Only sent to the user themselves and to staff.'
         favorite_count:
           type: 'integer'
-          description: 'Number of favorites added by the user'
+          nullable: true
+          description: 'Number of favorites added by the user. Null when the user hides their favorites.'
         positive_feedback_count:
           type: 'integer'
           description: 'Number of positive feedbacks received by the user'
@@ -14302,6 +14870,7 @@ components:
           description: "The user's access level (textual description)"
         avatar_id:
           type: 'integer'
+          nullable: true
           description: "The ID of the user's avatar image"
         is_verified:
           type: 'boolean'
@@ -14373,6 +14942,7 @@ components:
           description: "The user's access level (textual description)"
         avatar_id:
           type: 'integer'
+          nullable: true
           description: "The ID of the user's avatar image"
         is_verified:
           type: 'boolean'
@@ -14403,6 +14973,7 @@ components:
           description: 'The ID of the user who created the ticket'
         reason:
           type: 'string'
+          nullable: true
           description: 'The reason for the ticket'
         disp_id:
           type: 'integer'
@@ -14440,7 +15011,7 @@ components:
     Appeal:
       type: 'object'
       description: |
-        An appeal raised against a moderation action (currently only flag appeals).
+        An appeal raised against a moderation action (currently only post deletion appeals).
         Field visibility depends on viewer permissions: users without view access
         do not receive `creator_id`, `accused_id`, `reason`, or `response`; non-staff
         users do not receive `claimant_id`.
@@ -14463,7 +15034,7 @@ components:
           description: 'The ID of the user who created the appeal'
         disp_id:
           type: 'integer'
-          description: 'The ID of the appealed record (e.g. a PostFlag ID when `qtype=flag`)'
+          description: 'The ID of the appealed record'
         qtype:
           $ref: '#/components/schemas/AppealQtype'
         status:
@@ -14485,7 +15056,7 @@ components:
         accused_id:
           type: 'integer'
           nullable: true
-          description: 'The ID of the user the appeal is filed against (e.g. the flag creator for flag appeals)'
+          description: 'The ID of the user the appeal is filed against (the deleter for post deletion appeals)'
         created_at:
           type: 'string'
           format: 'date-time'
@@ -14532,6 +15103,7 @@ components:
           description: 'The last time the feedback was updated'
         updater_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the user who last updated the feedback'
         is_deleted:
           type: 'boolean'
@@ -14585,6 +15157,7 @@ components:
           description: 'The unique ID of the upload'
         source:
           type: 'string'
+          nullable: true
           description: 'The source URL of the upload, if provided'
         rating:
           $ref: '#/components/schemas/PostRating'
@@ -14596,11 +15169,11 @@ components:
           description: 'The tags associated with the upload'
         status:
           type: 'string'
-          description: 'The current status of the upload. May include details like "duplicate: 12345" or "error: message"'
+          description: 'The current status of the upload: `pending`, `queued`, `processing`, `completed`, `failed`, or `duplicate: <post_id>`'
         backtrace:
           type: 'string'
           nullable: true
-          description: 'Any backtrace or error details if applicable'
+          description: 'The backtrace of a failed upload. Only sent to staff.'
         post_id:
           type: 'integer'
           nullable: true
@@ -14608,7 +15181,7 @@ components:
         md5_confirmation:
           type: 'string'
           nullable: true
-          description: 'The MD5 confirmation hash for the upload, if applicable'
+          description: 'The MD5 confirmation hash for the upload, if applicable. Only sent to staff.'
         created_at:
           type: 'string'
           format: 'date-time'
@@ -14623,18 +15196,23 @@ components:
           description: 'The ID of the parent post, if applicable'
         md5:
           type: 'string'
+          nullable: true
           description: 'The MD5 hash of the file'
         file_ext:
           type: 'string'
+          nullable: true
           description: 'The file extension (e.g., jpg, png, webm)'
         file_size:
           type: 'integer'
+          nullable: true
           description: 'The size of the file in bytes'
         image_width:
           type: 'integer'
+          nullable: true
           description: 'The width of the uploaded image in pixels'
         image_height:
           type: 'integer'
+          nullable: true
           description: 'The height of the uploaded image in pixels'
         description:
           type: 'string'
@@ -14642,9 +15220,65 @@ components:
         uploader_name:
           type: 'string'
           description: 'The username of the uploader'
+        duplicate_post_id:
+          type: 'integer'
+          nullable: true
+          description: 'The existing post, when the status is `duplicate: <post_id>`'
+        processing_step:
+          type: 'string'
+          nullable: true
+          description: 'The step a queued or processing upload is at'
+        error_message:
+          type: 'string'
+          nullable: true
+          description: 'Why the upload failed'
+        warning_messages:
+          type: 'array'
+          items:
+            type: 'string'
+          description: 'Warnings about the upload'
+        is_animated:
+          type: 'boolean'
+          description: 'Whether the file is animated'
+        duration:
+          type: 'string'
+          nullable: true
+          description: 'The duration of an animated file in seconds, as a decimal string'
+        has_sound:
+          type: 'boolean'
+          description: 'Whether the file has audible sound'
+        locked_tags:
+          type: 'string'
+          nullable: true
+          description: 'The locked tags requested for the post'
+        locked_rating:
+          type: 'boolean'
+          description: 'Whether the rating of the post is locked'
+        as_pending:
+          type: 'boolean'
+          description: 'Whether the post is created as pending'
+        submitted_tag_string:
+          type: 'string'
+          nullable: true
+          description: 'The tags as the uploader submitted them'
+        processing_started_at:
+          type: 'string'
+          format: 'date-time'
+          nullable: true
+          description: 'When processing started'
+        processed_at:
+          type: 'string'
+          format: 'date-time'
+          nullable: true
+          description: 'When processing completed or failed'
+        requeued_at:
+          type: 'string'
+          format: 'date-time'
+          nullable: true
+          description: 'When the upload was last queued again'
     PostFlag:
       type: 'object'
-      description: "A post flag object representing a user's flag or deletion of a post."
+      description: "A post flag object representing a user's flag on a post."
       required:
         - 'id'
         - 'created_at'
@@ -14653,7 +15287,6 @@ components:
         - 'is_resolved'
         - 'updated_at'
         - 'is_deletion'
-        - 'type'
         - 'needs_parent_id'
         - 'needs_staff_reason'
       properties:
@@ -14669,22 +15302,22 @@ components:
           description: 'The ID of the post that the flag is related to'
         reason:
           type: 'string'
-          description: 'The reason for the flag or deletion request'
+          nullable: true
+          description: 'The reason for the flag'
         creator_id:
           type: 'integer'
-          description: 'The ID of the user who created the flag or deletion request'
+          description: 'The ID of the user who created the flag'
         is_resolved:
           type: 'boolean'
           description: 'Whether the flag has been resolved'
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the post flag was last updated'
         is_deletion:
           type: 'boolean'
-          description: 'Whether the flag is a deletion request'
-        type:
-          $ref: '#/components/schemas/PostFlagType'
+          description: 'Always false'
         reason_name:
           type: 'string'
           nullable: true
@@ -14699,6 +15332,49 @@ components:
           type: 'string'
           nullable: true
           description: 'Additional explanation regarding the flag'
+    PostDeletion:
+      type: 'object'
+      description: 'The deletion of a post, and its undeletion if it was undone.'
+      required:
+        - 'id'
+        - 'post_id'
+        - 'deleter_id'
+        - 'reason'
+        - 'is_undeleted'
+        - 'created_at'
+      properties:
+        id:
+          type: 'integer'
+          description: 'The unique ID of the post deletion'
+        post_id:
+          type: 'integer'
+          description: 'The ID of the deleted post'
+        deleter_id:
+          type: 'integer'
+          description: 'The ID of the user who deleted the post'
+        undeleter_id:
+          type: 'integer'
+          nullable: true
+          description: 'The ID of the user who undeleted the post'
+        reason:
+          type: 'string'
+          description: 'The reason for the deletion'
+        is_undeleted:
+          type: 'boolean'
+          description: 'Whether the deletion was undone'
+        source_post_flag_id:
+          type: 'integer'
+          nullable: true
+          description: 'The ID of the post flag the deletion was made from'
+        created_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'The time the post was deleted'
+        undeleted_at:
+          type: 'string'
+          format: 'date-time'
+          nullable: true
+          description: 'The time the post was undeleted'
     PostVersion:
       type: 'object'
       description: 'A version of a post, representing changes made to the post.'
@@ -14718,6 +15394,11 @@ components:
         tags:
           type: 'string'
           description: 'The tags associated with the post version'
+        original_tags:
+          type: 'array'
+          items:
+            type: 'string'
+          description: 'The tag changes as the editor submitted them, without category prefixes and most metatags'
         updater_id:
           type: 'integer'
           description: 'The ID of the user who updated the post'
@@ -14726,16 +15407,20 @@ components:
           format: 'date-time'
           description: 'The timestamp when the post version was updated'
         rating:
-          $ref: '#/components/schemas/PostRating'
+          allOf:
+            - $ref: '#/components/schemas/PostRating'
+          nullable: true
         parent_id:
           type: 'integer'
           nullable: true
           description: 'The ID of the parent post, if applicable'
         source:
           type: 'string'
+          nullable: true
           description: 'The source URL associated with the post version'
         description:
           type: 'string'
+          nullable: true
           description: 'The description of the post version'
         reason:
           type: 'string'
@@ -14843,9 +15528,11 @@ components:
           description: 'The MD5 hash of the replacement file'
         source:
           type: 'string'
+          nullable: true
           description: 'The source URLs for the replacement, separated by newlines'
         file_name:
           type: 'string'
+          nullable: true
           description: 'The name of the replacement file'
         status:
           $ref: '#/components/schemas/PostReplacementStatus'
@@ -14854,7 +15541,6 @@ components:
           description: 'The reason for the replacement request'
         sequence_number:
           type: 'integer'
-          nullable: true
           description: "The position of this replacement in the post's replacement history"
     ModAction:
       type: 'object'
@@ -14872,6 +15558,7 @@ components:
           description: 'The unique ID of the moderation action'
         creator_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the user who performed the moderation action'
         created_at:
           type: 'string'
@@ -14882,7 +15569,9 @@ components:
           format: 'date-time'
           description: 'The timestamp when the moderation action was last updated'
         action:
-          $ref: '#/components/schemas/ModActionAction'
+          allOf:
+            - $ref: '#/components/schemas/ModActionAction'
+          nullable: true
         values:
           $ref: '#/components/schemas/ModActionValues'
     BulkUpdateRequest:
@@ -14904,6 +15593,7 @@ components:
           description: 'The ID of the user who created the request'
         forum_topic_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the forum topic associated with the request'
         script:
           type: 'string'
@@ -14924,9 +15614,11 @@ components:
           description: 'The ID of the user who approved the request, if applicable'
         forum_post_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the forum post associated with the request'
         title:
           type: 'string'
+          nullable: true
           description: 'The title of the bulk update request'
     TagAlias:
       type: 'object'
@@ -14953,10 +15645,12 @@ components:
         created_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag alias was created'
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag alias was last updated'
         reason:
           type: 'string'
@@ -14970,9 +15664,11 @@ components:
           description: 'The ID of the user who approved the tag alias, if applicable'
         forum_post_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum post'
         forum_topic_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum topic'
         post_count:
           type: 'integer'
@@ -15002,10 +15698,12 @@ components:
         created_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag implication was created'
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag implication was last updated'
         reason:
           type: 'string'
@@ -15019,12 +15717,15 @@ components:
           description: 'The ID of the user who approved the tag implication, if applicable'
         forum_post_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum post'
         forum_topic_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum topic'
         descendant_names:
           type: 'array'
+          nullable: true
           items:
             type: 'string'
           description: 'A list of descendant tag names derived from this implication'
@@ -15081,6 +15782,7 @@ components:
           description: 'Whether the artist is active'
         is_locked:
           type: 'boolean'
+          nullable: true
           description: 'Whether the artist page is locked for editing'
         other_names:
           type: 'array'
@@ -15102,11 +15804,30 @@ components:
           type: 'string'
           format: 'date-time'
           description: 'The last time the artist was updated'
+        notes:
+          type: 'string'
+          nullable: true
+          description: "The body of the artist's wiki page"
         urls:
           type: 'array'
           items:
             $ref: '#/components/schemas/ArtistUrl'
           description: "The artist's URLs"
+    ArtistWithDomains:
+      description: 'An artist with the domains its posts are sourced from.'
+      allOf:
+        - $ref: '#/components/schemas/Artist'
+        - type: 'object'
+          properties:
+            domains:
+              type: 'array'
+              items:
+                type: 'array'
+                items:
+                  oneOf:
+                    - type: 'string'
+                    - type: 'integer'
+              description: 'Pairs of a source domain and how many of the artist''s posts use it, most used first'
     ArtistUrl:
       type: 'object'
       properties:
@@ -15165,10 +15886,6 @@ components:
         version:
           type: 'integer'
           description: 'The version number'
-        ip_addr:
-          type: 'string'
-          nullable: true
-          description: 'The IP address of the editor'
         created_at:
           type: 'string'
           format: 'date-time'
@@ -15229,7 +15946,8 @@ components:
           type: 'boolean'
           description: 'Whether the comment is sticky'
         warning_type:
-          type: 'integer'
+          allOf:
+            - $ref: '#/components/schemas/WarningType'
           nullable: true
           description: 'The type of warning applied to the comment'
         warning_user_id:
@@ -15272,6 +15990,7 @@ components:
           description: 'The ID of the parent blip if this is a response'
         is_deleted:
           type: 'boolean'
+          nullable: true
           description: 'Whether the blip is deleted'
         created_at:
           type: 'string'
@@ -15282,7 +16001,8 @@ components:
           format: 'date-time'
           description: 'The last time the blip was updated'
         warning_type:
-          type: 'integer'
+          allOf:
+            - $ref: '#/components/schemas/WarningType'
           nullable: true
           description: 'The type of warning applied to the blip'
         warning_user_id:
@@ -15335,13 +16055,18 @@ components:
           format: 'date-time'
           description: 'The last time the forum post was updated'
         warning_type:
-          type: 'integer'
+          allOf:
+            - $ref: '#/components/schemas/WarningType'
           nullable: true
           description: 'The type of warning applied to the post'
         warning_user_id:
           type: 'integer'
           nullable: true
           description: 'The ID of the user who applied the warning'
+        vote_score:
+          type: 'string'
+          nullable: true
+          description: 'Up votes minus down votes, divided by all votes, as a decimal string. Null for posts never voted on.'
         creator_name:
           type: 'string'
           description: 'The username of the post creator'
@@ -15395,6 +16120,10 @@ components:
           type: 'string'
           format: 'date-time'
           description: 'The last time the topic was updated'
+        last_bumped_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'When the topic was last bumped by a reply, or by a change to its title or category'
         category_id:
           type: 'integer'
           description: 'The forum category ID'
@@ -15814,6 +16543,7 @@ components:
           description: 'The username of the pool creator'
         description:
           type: 'string'
+          nullable: true
           description: 'The pool description'
         is_active:
           type: 'boolean'
@@ -15871,6 +16601,7 @@ components:
           description: 'Post IDs removed in this version'
         updater_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the user who made this version'
         description:
           type: 'string'
@@ -16006,7 +16737,9 @@ components:
           type: 'integer'
           description: 'The ID of the disapproving user'
         reason:
-          $ref: '#/components/schemas/PostDisapprovalReason'
+          allOf:
+            - $ref: '#/components/schemas/PostDisapprovalReason'
+          nullable: true
         message:
           type: 'string'
           nullable: true
@@ -16178,9 +16911,11 @@ components:
           description: 'The ID of the approving moderator'
         original_name:
           type: 'string'
+          nullable: true
           description: "The user's original name"
         desired_name:
           type: 'string'
+          nullable: true
           description: 'The requested new name'
         change_reason:
           type: 'string'
@@ -16198,6 +16933,266 @@ components:
           type: 'string'
           format: 'date-time'
           description: 'When the request was last updated'
+    SavedSearch:
+      type: 'object'
+      description: "A user's saved search. Each user also has one tag subscription search, whose tags are their tag subscriptions."
+      required:
+        - 'id'
+        - 'query'
+        - 'is_tracked'
+        - 'is_subscription'
+        - 'created_at'
+        - 'updated_at'
+      properties:
+        id:
+          type: 'integer'
+          description: 'The unique ID of the saved search'
+        query:
+          type: 'string'
+          description: 'The tag query. Empty for the tag subscription search.'
+        name:
+          type: 'string'
+          nullable: true
+          description: 'The name the search is referred to by with `search:<name>`'
+        is_tracked:
+          type: 'boolean'
+          description: 'Whether new posts matching the search are counted'
+        is_subscription:
+          type: 'boolean'
+          description: 'Whether this is the tag subscription search'
+        created_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'When the search was saved'
+        updated_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'When the search was last updated'
+        last_seen_post_id:
+          type: 'integer'
+          nullable: true
+          description: 'The newest post already seen. Posts after it count as new.'
+        tag_count:
+          type: 'integer'
+          description: 'The number of subscribed tags. Only sent for the tag subscription search.'
+        new_count:
+          type: 'integer'
+          nullable: true
+          description: 'The number of new posts, capped at 100. Null when the search is not tracked or the count is unknown, and in create and update responses.'
+    SavedSearchBadge:
+      type: 'object'
+      required:
+        - 'count'
+        - 'fresh'
+      properties:
+        count:
+          type: 'integer'
+          nullable: true
+          description: 'The number of new posts across tracked searches. Null when unknown.'
+        fresh:
+          type: 'boolean'
+          description: 'Whether `count` is up to date'
+    SaveSearchBody:
+      type: 'object'
+      required:
+        - 'saved_search'
+      properties:
+        saved_search:
+          $ref: '#/components/schemas/SaveSearchBodySavedSearch'
+    SaveSearchBodySavedSearch:
+      type: 'object'
+      properties:
+        query:
+          type: 'string'
+          description: 'The tag query, up to 500 characters'
+        name:
+          type: 'string'
+          description: 'A name of 3 to 100 lowercase letters, numbers and underscores, with at least one letter or underscore'
+        is_tracked:
+          type: 'boolean'
+          description: 'Whether to count new posts matching the search'
+    TagSubscription:
+      type: 'object'
+      description: "A tag the user is subscribed to."
+      required:
+        - 'id'
+        - 'tag_id'
+        - 'created_at'
+        - 'tag_name'
+        - 'category'
+      properties:
+        id:
+          type: 'integer'
+          description: 'The unique ID of the subscription'
+        tag_id:
+          type: 'integer'
+          description: 'The ID of the subscribed tag'
+        created_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'When the user subscribed'
+        tag_name:
+          type: 'string'
+          description: 'The name of the subscribed tag'
+        category:
+          type: 'integer'
+          description: 'The category ID of the subscribed tag'
+    CreateTagSubscriptionsBody:
+      type: 'object'
+      properties:
+        tag_names:
+          type: 'string'
+          description: 'Space-separated tag names. Takes precedence over `tag_name`.'
+        tag_name:
+          type: 'string'
+          description: 'A single tag name'
+    TagSubscriptionsResult:
+      type: 'object'
+      required:
+        - 'added'
+        - 'skipped'
+      properties:
+        added:
+          type: 'array'
+          items:
+            $ref: '#/components/schemas/TagSubscription'
+          description: 'The subscriptions created'
+        skipped:
+          type: 'array'
+          items:
+            type: 'object'
+            required:
+              - 'name'
+              - 'reason'
+            properties:
+              name:
+                type: 'string'
+                description: 'The requested tag name'
+              reason:
+                type: 'string'
+                description: 'Why the tag was skipped'
+          description: 'The tags that were not subscribed to'
+    UploadUrlRuleHandling:
+      type: 'string'
+      description: '`recommend` suggests a different source URL, `block` refuses the upload'
+      enum:
+        - 'recommend'
+        - 'block'
+    UploadUrlRule:
+      type: 'object'
+      description: 'A rule matching upload source URLs, which recommends a replacement URL or blocks the upload.'
+      required:
+        - 'id'
+        - 'label'
+        - 'pattern'
+        - 'replacement'
+        - 'message'
+        - 'handling'
+        - 'enabled'
+        - 'creator_id'
+        - 'updater_id'
+        - 'created_at'
+        - 'updated_at'
+      properties:
+        id:
+          type: 'integer'
+          description: 'The unique ID of the rule'
+        label:
+          type: 'string'
+          description: 'The unique name of the rule'
+        pattern:
+          type: 'string'
+          description: 'The regular expression matched against the source URL'
+        replacement:
+          type: 'string'
+          description: 'The template for the suggested URL'
+        message:
+          type: 'string'
+          description: 'The message shown to the uploader'
+        handling:
+          $ref: '#/components/schemas/UploadUrlRuleHandling'
+        enabled:
+          type: 'boolean'
+          description: 'Whether the rule is applied'
+        creator_id:
+          type: 'integer'
+          description: 'The ID of the user who created the rule'
+        updater_id:
+          type: 'integer'
+          description: 'The ID of the user who last updated the rule'
+        created_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'When the rule was created'
+        updated_at:
+          type: 'string'
+          format: 'date-time'
+          description: 'When the rule was last updated'
+    UploadUrlRuleBody:
+      type: 'object'
+      required:
+        - 'upload_url_rule'
+      properties:
+        upload_url_rule:
+          $ref: '#/components/schemas/UploadUrlRuleBodyUploadUrlRule'
+    UploadUrlRuleBodyUploadUrlRule:
+      type: 'object'
+      properties:
+        label:
+          type: 'string'
+          description: 'The unique name of the rule, up to 100 characters'
+        pattern:
+          type: 'string'
+          description: 'The regular expression, up to 500 characters'
+        replacement:
+          type: 'string'
+          description: 'The template for the suggested URL, up to 500 characters'
+        handling:
+          $ref: '#/components/schemas/UploadUrlRuleHandling'
+        message:
+          type: 'string'
+          description: 'The message shown to the uploader, up to 500 characters'
+        enabled:
+          type: 'boolean'
+          description: 'Whether the rule is applied'
+    UploadUrlCheck:
+      type: 'object'
+      required:
+        - 'match'
+      properties:
+        match:
+          type: 'boolean'
+          description: 'Whether the URL matches an enabled rule. The other fields are only sent when it does.'
+        handling:
+          $ref: '#/components/schemas/UploadUrlRuleHandling'
+        label:
+          type: 'string'
+          description: 'The label of the matching rule'
+        message:
+          type: 'string'
+          description: 'The message of the matching rule'
+        suggested_url:
+          type: 'string'
+          nullable: true
+          description: 'The URL the rule recommends instead'
+        canonical_url:
+          type: 'string'
+          description: 'The normalized source URL'
+    UploadUrlCheckError:
+      type: 'object'
+      required:
+        - 'error'
+      properties:
+        error:
+          type: 'string'
+          enum:
+            - 'url_uncheckable'
+            - 'rule_failed'
+          description: '`url_uncheckable` when the URL cannot be checked, `rule_failed` when a rule timed out'
+        label:
+          type: 'string'
+          nullable: true
+          description: 'The rule that timed out'
     StaffNote:
       type: 'object'
       description: 'A staff-only note on a user.'
@@ -16224,6 +17219,7 @@ components:
           description: 'The ID of the staff member who last updated the note'
         body:
           type: 'string'
+          nullable: true
           description: 'The body text of the staff note'
         is_deleted:
           type: 'boolean'
@@ -16322,7 +17318,9 @@ components:
           type: 'integer'
           description: 'The unique ID of the takedown'
         status:
-          $ref: '#/components/schemas/TakedownStatus'
+          allOf:
+            - $ref: '#/components/schemas/TakedownStatus'
+          nullable: true
         approver_id:
           type: 'integer'
           nullable: true
@@ -16347,7 +17345,6 @@ components:
       required:
         - 'id'
         - 'creator_id'
-        - 'ip_addr'
         - 'reason'
         - 'created_at'
         - 'updated_at'
@@ -16358,9 +17355,6 @@ components:
         creator_id:
           type: 'integer'
           description: 'The ID of the staff member who created the ban'
-        ip_addr:
-          type: 'string'
-          description: 'The banned IP address or CIDR range'
         reason:
           type: 'string'
           description: 'The reason for the ban'
@@ -16438,9 +17432,11 @@ components:
           description: 'The unique ID of the whitelist entry'
         domain:
           type: 'string'
+          nullable: true
           description: 'The domain pattern'
         path:
           type: 'string'
+          nullable: true
           description: 'The path pattern'
         note:
           type: 'string'
@@ -16777,6 +17773,7 @@ components:
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
         change_seq:
           type: 'integer'
         files:
@@ -16813,7 +17810,7 @@ components:
         description:
           type: 'string'
     BasicPost:
-      description: 'Basic v2 Post payload (`v2=true`, `mode` unset or `basic`). Tags are a flat array of strings.'
+      description: 'Basic v2 Post payload (`mode` unset or `basic`). Tags are a flat array of strings.'
       allOf:
         - $ref: '#/components/schemas/PostBase'
         - type: 'object'
@@ -16824,7 +17821,7 @@ components:
                 type: 'string'
               description: 'All tags on the post.'
     Post:
-      description: 'Extended v2 Post payload (`v2=true`, `mode=extended`). Tags are grouped by category name.'
+      description: 'Extended v2 Post payload (`mode=extended`). Tags are grouped by category name.'
       allOf:
         - $ref: '#/components/schemas/PostBase'
         - type: 'object'
@@ -16835,7 +17832,7 @@ components:
               $ref: '#/components/schemas/Tags'
     ThumbnailPost:
       type: 'object'
-      description: 'Compact thumbnail v2 Post payload (`v2=true`, `mode=thumbnail` or `thumbnails`).'
+      description: 'Compact thumbnail v2 Post payload (`mode=thumbnail` or `thumbnails`).'
       required:
         - 'id'
         - 'md5'
@@ -16877,6 +17874,10 @@ components:
           type: 'integer'
         size:
           type: 'integer'
+        duration:
+          type: 'number'
+          nullable: true
+          description: 'The duration of an animated or video file in seconds'
         preview_url:
           type: 'string'
           nullable: true
@@ -16921,7 +17922,7 @@ components:
           description: 'Space-separated tag string.'
     IqdbQuery:
       type: 'object'
-      description: "An IQDB similarity match result. The shape of `post` depends on the request's `v2` parameter."
+      description: "An IQDB similarity match result. The shape of `post` depends on the request's `v1` parameter."
       properties:
         post_id:
           type: 'integer'
@@ -16933,7 +17934,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/LegacyPost'
             - $ref: '#/components/schemas/BasicPost'
-          description: 'Basic v2 Post format when `v2=true`, legacy Post format otherwise.'
+          description: 'Legacy Post format when `v1=true`, basic v2 Post format otherwise.'
     PostRating:
       type: 'string'
       description: 'The rating of the post (e.g., safe, questionable, explicit)'
@@ -17028,7 +18029,7 @@ components:
     AppealQtype:
       type: 'string'
       enum:
-        - 'flag'
+        - 'post_deletion'
       description: 'The kind of appeal'
     AppealStatus:
       type: 'string'
@@ -17052,12 +18053,6 @@ components:
         - 'positive'
         - 'neutral'
       description: 'The category of the feedback (e.g., negative, positive, neutral)'
-    PostFlagType:
-      type: 'string'
-      description: 'The type of the flag (e.g., flag or deletion)'
-      enum:
-        - 'flag'
-        - 'deletion'
     PostReplacementStatus:
       type: 'string'
       description: 'The current status of the replacement'
@@ -17151,6 +18146,9 @@ components:
         - 'upload_whitelist_create'
         - 'upload_whitelist_update'
         - 'upload_whitelist_delete'
+        - 'upload_url_rule_create'
+        - 'upload_url_rule_update'
+        - 'upload_url_rule_delete'
         - 'user_avatar_clear'
         - 'user_profile_clear'
         - 'user_comments_hide'
@@ -17258,6 +18256,13 @@ components:
         - 'series'
         - 'collection'
       description: 'The pool category'
+    WarningType:
+      type: 'string'
+      description: 'The type of warning applied to a message'
+      enum:
+        - 'warning'
+        - 'record'
+        - 'ban'
     PostDisapprovalReason:
       type: 'string'
       description: 'The reason for disapproval'
@@ -17575,9 +18580,9 @@ components:
       type: 'string'
       description: |
         Matched against the upload status with SQL `LIKE`, where `*` is the
-        wildcard. `completed`, `processing` and `pending` match exactly. The
-        duplicate and error statuses carry a suffix (`duplicate: <post_id>`,
-        `error: <message>`), so matching those needs a wildcard, as in
+        wildcard. `pending`, `queued`, `processing`, `completed` and `failed`
+        match exactly. The duplicate status carries a suffix
+        (`duplicate: <post_id>`), so matching it needs a wildcard, as in
         `duplicate*`.
     CreatePostFlagBody:
       type: 'object'
@@ -17738,6 +18743,9 @@ components:
         - 'upload_whitelist_create'
         - 'upload_whitelist_update'
         - 'upload_whitelist_delete'
+        - 'upload_url_rule_create'
+        - 'upload_url_rule_update'
+        - 'upload_url_rule_delete'
         - 'user_avatar_clear'
         - 'user_profile_clear'
         - 'user_comments_hide'
@@ -17782,6 +18790,8 @@ components:
         - 'updated_at_desc'
         - 'id_desc'
         - 'id_asc'
+        - 'score_desc'
+        - 'score_asc'
     CreateBulkUpdateRequestBody:
       type: 'object'
       required:
@@ -17834,6 +18844,8 @@ components:
         - 'updated_at'
         - 'name'
         - 'tag_count'
+        - 'score_desc'
+        - 'score_asc'
     GetTagImplicationsSearchOrder:
       type: 'string'
       enum:
@@ -17844,6 +18856,8 @@ components:
         - 'updated_at'
         - 'name'
         - 'tag_count'
+        - 'score_desc'
+        - 'score_asc'
     GetTagImplicationsSearchStatus:
       type: 'string'
       enum:
@@ -17861,6 +18875,36 @@ components:
         - 'updated_at'
         - 'post_count'
         - 'created_at'
+    GetPoolsSearchOrder:
+      type: 'string'
+      description: 'Defaults to the most recently updated first'
+      enum:
+        - 'name'
+        - 'name_desc'
+        - 'created_at'
+        - 'updated_at_asc'
+        - 'post_count'
+        - 'post_count_asc'
+        - 'id_desc'
+        - 'id_asc'
+    GetForumTopicsSearchOrder:
+      type: 'string'
+      description: |
+        `sticky` lists sticky topics first, then by `last_bumped_at`.
+        `sticky_updated` lists sticky topics first, then by `updated_at`.
+        `bumped` orders by `last_bumped_at`. Defaults to the newest ID first.
+      enum:
+        - 'sticky'
+        - 'sticky_updated'
+        - 'bumped'
+        - 'created_at'
+        - 'created_at_desc'
+        - 'created_at_asc'
+        - 'updated_at'
+        - 'updated_at_desc'
+        - 'updated_at_asc'
+        - 'id_desc'
+        - 'id_asc'
     GetEditHistoriesSearchOrder:
       type: 'string'
       enum:
@@ -18025,6 +19069,9 @@ components:
         is_locked:
           type: 'boolean'
           description: 'Whether the topic is locked (moderator only)'
+        do_not_bump:
+          type: 'boolean'
+          description: 'Keep `last_bumped_at` when changing the title or category'
     UpdateForumTopicBodyForumTopicOriginalPostAttributes:
       type: 'object'
       properties:
@@ -18053,6 +19100,9 @@ components:
         topic_id:
           type: 'integer'
           description: 'The ID of the forum topic to post in'
+        do_not_bump_topic:
+          type: 'boolean'
+          description: "Keep the topic's `last_bumped_at`"
     UpdateForumPostBody:
       type: 'object'
       required:
@@ -18598,7 +19648,7 @@ components:
         - 'day'
         - 'week'
         - 'month'
-    GetIqdbQueryV2:
+    GetIqdbQueryV1:
       type: 'string'
       enum:
         - 'true'
@@ -18639,6 +19689,9 @@ components:
         allow_color:
           type: 'boolean'
           description: 'Whether to allow color tags'
+        wiki_includes:
+          type: 'boolean'
+          description: 'Render as a wiki page, expanding `[include=title]` directives. `allow_color` is ignored.'
     CreateMascotBody:
       type: 'object'
       required:
@@ -19182,17 +20235,6 @@ components:
         category_id:
           type: 'integer'
           description: "The tag's category ID"
-    StaffUserAltListEntry:
-      type: 'array'
-      description: "The user's ID followed by the IDs of accounts sharing their last-seen IP address."
-      items:
-        oneOf:
-          - type: 'integer'
-            description: "The user's ID"
-          - type: 'array'
-            description: 'The IDs of suspected alt accounts'
-            items:
-              type: 'integer'
     UserAlt:
       type: 'object'
       description: 'A suspected alt account, scored on shared-network evidence. Carries no IP or subnet value.'

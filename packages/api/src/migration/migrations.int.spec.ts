@@ -8,6 +8,8 @@ const TEST_DATABASE = 'six_oclock_test_migrations';
 
 const SYNC_ENUM_VALUES = 1780522564528;
 const BEFORE_SYNC_ENUM_VALUES = 1780521051266;
+const ADOPT_POST_DELETIONS = 1796553841965;
+const BEFORE_ADOPT_POST_DELETIONS = 1788460854809;
 
 let options: TestDatabaseOptions;
 
@@ -68,6 +70,14 @@ const insertTagAlias = (source: DataSource, status: string): Promise<void> =>
      VALUES (1, now(), now(), 1, 'antecedent', 'consequent', $1)`,
     [status],
   );
+
+const firstColumn = async (
+  source: DataSource,
+  statement: string,
+): Promise<unknown[]> => {
+  const rows: Record<string, unknown>[] = await source.query(statement);
+  return rows.map((row) => Object.values(row)[0]);
+};
 
 describe('migrations against Postgres', () => {
   let source: DataSource;
@@ -198,4 +208,59 @@ describe('migrations against Postgres', () => {
       );
     }, 120000);
   });
+
+  it('wipes flags and appeals along with what marks them synced', async () => {
+    source = migrationSource(BEFORE_ADOPT_POST_DELETIONS);
+    await source.initialize();
+    await source.runMigrations();
+    await source.query(
+      `INSERT INTO labels (id) VALUES ('/flags/1'), ('/appeals/1'), ('/tickets/1')`,
+    );
+    await source.query(
+      `INSERT INTO flags
+         (id, creator_id, post_id, is_resolved, reason, created_at, updated_at, type, label_id)
+       VALUES (1, 1, 1, false, 'reason', now(), now(), 'flag', '/flags/1')`,
+    );
+    await source.query(
+      `INSERT INTO appeals
+         (id, creator_id, disp_id, qtype, reason, response, status, created_at, updated_at, label_id)
+       VALUES (1, 1, 1, 'flag', 'reason', '', 'pending', now(), now(), '/appeals/1')`,
+    );
+    await source.query(
+      `INSERT INTO manifests (id, type, start_date, end_date)
+       VALUES (1, 'flags', now(), now()), (2, 'appeals', now(), now()), (3, 'tickets', now(), now())`,
+    );
+    await source.query(
+      `INSERT INTO manifest_stamps (target, manifest_id)
+       VALUES ('target', 1), ('target', 2), ('target', 3)`,
+    );
+    await source.query(
+      `INSERT INTO contiguity_gaps (type, lower_id, upper_id, start_date, end_date)
+       VALUES ('flags', 1, 2, now(), now()), ('appeals', 1, 2, now(), now()), ('tickets', 1, 2, now(), now())`,
+    );
+    await source.destroy();
+
+    source = migrationSource(ADOPT_POST_DELETIONS);
+    await source.initialize();
+    await source.runMigrations();
+
+    expect({
+      flags: await firstColumn(source, 'SELECT id FROM flags'),
+      appeals: await firstColumn(source, 'SELECT id FROM appeals'),
+      labels: await firstColumn(source, 'SELECT id FROM labels'),
+      manifests: await firstColumn(source, 'SELECT type FROM manifests'),
+      stamps: await firstColumn(
+        source,
+        'SELECT manifest_id FROM manifest_stamps',
+      ),
+      gaps: await firstColumn(source, 'SELECT type FROM contiguity_gaps'),
+    }).toEqual({
+      flags: [],
+      appeals: [],
+      labels: ['/tickets/1'],
+      manifests: ['tickets'],
+      stamps: [3],
+      gaps: ['tickets'],
+    });
+  }, 120000);
 });

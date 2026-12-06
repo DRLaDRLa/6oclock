@@ -90,6 +90,24 @@ describe('reconstructTicketLives', () => {
     });
   });
 
+  it('ignores events without a creator', () => {
+    const [life] = reconstructTicketLives(
+      [ticket()],
+      [
+        claim({ created_at: at('2024-01-02T00:00:00Z'), creator_id: null }),
+        claim({ created_at: at('2024-01-04T00:00:00Z'), creator_id: 201 }),
+        update({ created_at: at('2024-01-05T00:00:00Z'), creator_id: null }),
+      ],
+    );
+
+    expect(life).toMatchObject({
+      claimedAt: at('2024-01-04T00:00:00Z'),
+      claimantId: 201,
+      resolvedAt: null,
+      handlerId: null,
+    });
+  });
+
   it('credits a logged resolution to the moderator who logged it', () => {
     const [life] = reconstructTicketLives(
       [ticket({ status: TicketStatus.approved, handlerId: 999 })],

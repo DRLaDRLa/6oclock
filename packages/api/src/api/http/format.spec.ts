@@ -1,4 +1,4 @@
-import { InternalAxiosRequestConfig } from 'axios';
+import axios, { InternalAxiosRequestConfig } from 'axios';
 
 import { POST_FORMAT, postFormatInterceptor } from './format';
 
@@ -17,7 +17,7 @@ describe('postFormatInterceptor', () => {
     '/favorites.json',
     '/popular.json',
   ])('pins the response format on %s', (url) => {
-    expect(apply(url)).toMatchObject({ v2: 'true', mode: POST_FORMAT.mode });
+    expect(apply(url)).toMatchObject({ mode: POST_FORMAT.mode });
   });
 
   it.each([
@@ -36,12 +36,12 @@ describe('postFormatInterceptor', () => {
     '/posts/123.json?expand=1',
     '/post_events.json?page=2',
   ])('pins the format on %s, whose path carries a query', (url) => {
-    expect(apply(url)).toMatchObject({ v2: 'true', mode: POST_FORMAT.mode });
+    expect(apply(url)).toMatchObject({ mode: POST_FORMAT.mode });
   });
 
   it('reads the path out of an absolute url', () => {
-    expect(apply('https://floofgens.net/posts.json?tags=canine')).toMatchObject({
-      v2: 'true',
+    expect(apply('https://e621.net/posts.json?tags=canine')).toMatchObject({
+      mode: POST_FORMAT.mode,
     });
   });
 
@@ -49,20 +49,37 @@ describe('postFormatInterceptor', () => {
     expect(apply('/posts.json', { tags: 'canine', limit: 10 })).toMatchObject({
       tags: 'canine',
       limit: 10,
-      v2: 'true',
+      mode: POST_FORMAT.mode,
     });
   });
 
   it('handles an absolute url', () => {
-    expect(apply('https://floofgens.net/posts.json')).toMatchObject({ v2: 'true' });
-  });
-
-  it('overrides a caller trying to choose another format', () => {
-    expect(
-      apply('/posts.json', { v2: 'false', mode: 'thumbnail' }),
-    ).toMatchObject({
-      v2: 'true',
+    expect(apply('https://e621.net/posts.json')).toMatchObject({
       mode: POST_FORMAT.mode,
     });
+  });
+
+  it.each<[string, Record<string, unknown> | undefined]>([
+    ['/posts.json', { v1: 'true', mode: 'thumbnail', tags: 'canine' }],
+    ['/posts.json?v1=true&mode=thumbnail&tags=canine', undefined],
+    [
+      'https://e621.net/posts.json?v1=true&mode=thumbnail&tags=canine',
+      undefined,
+    ],
+  ])('overrides a caller choosing another format on %s', (url, params) => {
+    const query = new URL(
+      axios.getUri(
+        postFormatInterceptor({
+          baseURL: 'https://e621.net',
+          url,
+          params,
+        } as InternalAxiosRequestConfig),
+      ),
+    ).searchParams;
+
+    expect([...query].sort()).toEqual([
+      ['mode', POST_FORMAT.mode],
+      ['tags', 'canine'],
+    ]);
   });
 });

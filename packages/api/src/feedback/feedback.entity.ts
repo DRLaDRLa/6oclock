@@ -30,8 +30,8 @@ export class FeedbackEntity extends LabelLink {
   @Column({ type: 'timestamptz' })
   updatedAt: Date;
 
-  @Column({ type: 'int' })
-  updaterId: number;
+  @Column({ type: 'int', nullable: true })
+  updaterId: number | null;
 
   @Column({ type: 'boolean' })
   isDeleted: boolean;
