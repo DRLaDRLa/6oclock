@@ -26,15 +26,24 @@ export const postFormatInterceptor = (
   config: InternalAxiosRequestConfig,
 ): InternalAxiosRequestConfig => {
   const url = config.url ?? '';
-  const path = url.startsWith('http')
-    ? new URL(url).pathname
-    : (url.split('?')[0] ?? '');
+  const absolute = url.startsWith('http');
+  const parsed = new URL(url, 'https://e621.net');
 
-  if (!FORMATTED_PATHS.some((pattern) => pattern.test(path))) return config;
+  if (!FORMATTED_PATHS.some((pattern) => pattern.test(parsed.pathname))) {
+    return config;
+  }
+
+  if (parsed.searchParams.has('v1') || parsed.searchParams.has('mode')) {
+    parsed.searchParams.delete('v1');
+    parsed.searchParams.delete('mode');
+    config.url = absolute
+      ? parsed.toString()
+      : `${parsed.pathname}${parsed.search}`;
+  }
 
   config.params = {
     ...config.params,
-    v2: 'true',
+    v1: undefined,
     mode: POST_FORMAT.mode,
   };
   return config;

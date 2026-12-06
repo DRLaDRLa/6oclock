@@ -38,6 +38,7 @@ export const getItemName = (type: ItemType) => {
  */
 export const POROUS_ITEM_TYPES: ItemType[] = [
   ItemType.feedbacks,
+  ItemType.flags,
   ItemType.tagAliases,
   ItemType.tagImplications,
   ItemType.modActions,

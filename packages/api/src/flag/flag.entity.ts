@@ -1,4 +1,4 @@
-import { PostFlag, PostFlagType } from 'src/api';
+import { PostFlag } from 'src/api';
 import { convertKeysToCamelCase } from 'src/common';
 import { ItemType, LabelEntity, LabelLink } from 'src/label/label.entity';
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
@@ -40,9 +40,6 @@ export class FlagEntity extends LabelLink {
 
   @Column({ type: 'text' })
   reason: string;
-
-  @Column({ type: 'simple-enum', enum: PostFlagType })
-  type: PostFlagType;
 
   @Column({ type: 'text', nullable: true })
   note: string | null;
