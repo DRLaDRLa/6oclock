@@ -1,14 +1,14 @@
 {
-  "name": "6oclock",
-  "short_name": "6oclock",
-  "description": "floofgens staff dashboard",
+  "name": "@6oclock/web",
+  "short_name": "@6oclock/web",
+  "description": "frontend user interface for 6 o'clock",
   "dir": "auto",
   "lang": "en-US",
   "display": "standalone",
   "orientation": "any",
   "scope": "/",
   "start_url": "/",
-  "background_color": "#020f23",
+  "background_color": "#222222",
   "theme_color": "#e8c446",
   "icons": [
     {

@@ -1,17 +1,17 @@
 import { createTheme } from '@mui/material/styles';
 
 export const hexagonColors = {
-  background: '#020f23', // $hexagon-color-background
-  foreground: '#152f56', // $hexagon-color-foreground
-  section: '#1f3c67', // $hexagon-color-section
+  background: '#000000', // $hexagon-color-background
+  foreground: '#222222', // $hexagon-color-foreground
+  section: '#333333', // $hexagon-color-section
   text: '#ffffff', // $hexagon-color-text
-  textMuted: '#999999', // $hexagon-color-text-muted
+  textMuted: '#cbb295', // $hexagon-color-text-muted
   primary: '#e8c446', // --color-button-active
   primaryLight: '#f5e5ae', // shifted from primary
   primaryDark: '#e1ac00', // shifted from primary
-  secondary: '#b4c7d9', // $hexagon-color-link, used as secondary
-  secondaryLight: '#cedeec', // shifted from secondary
-  secondaryDark: '#839db5', // shifted from secondary
+  secondary: '#ffee95', // $hexagon-color-link, used as secondary
+  secondaryLight: '#fff6c7', // shifted from secondary
+  secondaryDark: '#d9c355', // shifted from secondary
 };
 
 export const theme = createTheme({

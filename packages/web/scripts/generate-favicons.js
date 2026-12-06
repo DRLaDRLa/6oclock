@@ -23,7 +23,7 @@ async function generateFavicons() {
     developerURL: null,
     dir: 'auto',
     lang: 'en-US',
-    background: '#020f23',
+    background: '#222222',
     theme_color: '#e8c446',
     appleStatusBarStyle: 'black-translucent',
     display: 'standalone',
