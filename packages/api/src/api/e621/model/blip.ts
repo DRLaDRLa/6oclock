@@ -17,8 +17,11 @@ export interface Blip {
    * @nullable
    */
   response_to?: number | null;
-  /** Whether the blip is deleted */
-  is_deleted: boolean;
+  /**
+   * Whether the blip is deleted
+   * @nullable
+   */
+  is_deleted: boolean | null;
   /** The time when the blip was created */
   created_at: Date;
   /** The last time the blip was updated */

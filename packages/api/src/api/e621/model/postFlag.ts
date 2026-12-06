@@ -14,14 +14,20 @@ export interface PostFlag {
   created_at: Date;
   /** The ID of the post that the flag is related to */
   post_id: number;
-  /** The reason for the flag */
-  reason: string;
+  /**
+   * The reason for the flag
+   * @nullable
+   */
+  reason: string | null;
   /** The ID of the user who created the flag */
   creator_id?: number;
   /** Whether the flag has been resolved */
   is_resolved: boolean;
-  /** The timestamp when the post flag was last updated */
-  updated_at: Date;
+  /**
+   * The timestamp when the post flag was last updated
+   * @nullable
+   */
+  updated_at: Date | null;
   /** Always false */
   is_deletion: boolean;
   /**

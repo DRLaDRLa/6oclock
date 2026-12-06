@@ -17,8 +17,11 @@ export interface LegacyPost {
   id: number;
   /** The time when the post was created */
   created_at: Date;
-  /** The last time the post was updated */
-  updated_at: Date;
+  /**
+   * The last time the post was updated
+   * @nullable
+   */
+  updated_at: Date | null;
   file: File;
   preview: Preview;
   sample: Sample;

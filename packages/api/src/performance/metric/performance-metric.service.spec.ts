@@ -716,6 +716,32 @@ describe('PerformanceMetricService', () => {
       expect(summaries.map((summary) => summary.userId)).toEqual([600]);
     });
 
+    it('skips a mod action without a creator', async () => {
+      modActionFind.mockResolvedValue([
+        new ModActionEntity({
+          id: 1,
+          creatorId: null,
+          action: 'forum_post_hide' as never,
+          createdAt: new Date('2025-08-02T00:00:00Z'),
+          values: { forum_post_id: 1, forum_topic_id: 1, user_id: 800 },
+        }),
+        new ModActionEntity({
+          id: 2,
+          creatorId: 600,
+          action: 'forum_post_hide' as never,
+          createdAt: new Date('2025-08-02T00:00:00Z'),
+          values: { forum_post_id: 2, forum_topic_id: 1, user_id: 800 },
+        }),
+      ]);
+
+      const summaries = await service.performance(
+        range('2025-08-01T00:00:00Z', '2025-08-04T00:00:00Z'),
+        { area: UserArea.Moderator },
+      );
+
+      expect(summaries.map((summary) => summary.userId)).toEqual([600]);
+    });
+
     it('never reads the users table, since a board is defined by the work done', async () => {
       postEventFind.mockResolvedValue(approvals(500, 20));
 

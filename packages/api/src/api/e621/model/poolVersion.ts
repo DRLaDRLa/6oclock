@@ -15,8 +15,11 @@ export interface PoolVersion {
   added_post_ids: number[];
   /** Post IDs removed in this version */
   removed_post_ids: number[];
-  /** The ID of the user who made this version */
-  updater_id?: number;
+  /**
+   * The ID of the user who made this version
+   * @nullable
+   */
+  updater_id?: number | null;
   /**
    * The pool description at this version
    * @nullable

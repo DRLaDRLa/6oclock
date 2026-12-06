@@ -14,7 +14,9 @@ export class TagImplicationEntity extends LabelLink {
     Object.assign(this, partial);
   }
 
-  static fromTagImplication(value: TagImplication): TagImplicationEntity {
+  static fromTagImplication(
+    value: TagImplication & { created_at: Date },
+  ): TagImplicationEntity {
     const { status, errorMessage } = parseTagRelationshipStatus(value.status);
     return new TagImplicationEntity({
       ...convertKeysToCamelCase(value),
@@ -30,8 +32,8 @@ export class TagImplicationEntity extends LabelLink {
   @Column({ type: 'timestamptz' })
   createdAt: Date;
 
-  @Column({ type: 'timestamptz' })
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  updatedAt: Date | null;
 
   @Column({ type: 'int' })
   creatorId: number;

@@ -14,8 +14,11 @@ export interface Pool {
   creator_id: number;
   /** The username of the pool creator */
   creator_name?: string;
-  /** The pool description */
-  description?: string;
+  /**
+   * The pool description
+   * @nullable
+   */
+  description?: string | null;
   /** Whether the pool is active */
   is_active: boolean;
   /** Ordered array of post IDs in the pool */

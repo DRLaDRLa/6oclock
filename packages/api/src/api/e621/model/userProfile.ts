@@ -65,8 +65,11 @@ export interface UserProfile {
   can_upload_free: boolean;
   /** The user's access level (textual description) */
   level_string: string;
-  /** The ID of the user's avatar image */
-  avatar_id?: number;
+  /**
+   * The ID of the user's avatar image
+   * @nullable
+   */
+  avatar_id?: number | null;
   /** Whether the user has verified their email */
   is_verified?: boolean;
   /** Whether the user has a server-side cropped avatar */

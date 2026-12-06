@@ -42,11 +42,11 @@ export class PostReplacementEntity extends LabelLink {
   @Column({ type: 'text' })
   md5: string;
 
-  @Column({ type: 'text' })
-  source: string;
+  @Column({ type: 'text', nullable: true })
+  source: string | null;
 
-  @Column({ type: 'text' })
-  fileName: string;
+  @Column({ type: 'text', nullable: true })
+  fileName: string | null;
 
   @Column({ type: 'simple-enum', enum: PostReplacementStatus })
   status: PostReplacementStatus;

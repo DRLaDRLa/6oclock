@@ -13,10 +13,16 @@ export interface TagAlias {
   /** The name of the consequent tag */
   consequent_name: string;
   status: TagAliasStatus;
-  /** The timestamp when the tag alias was created */
-  created_at: Date;
-  /** The timestamp when the tag alias was last updated */
-  updated_at: Date;
+  /**
+   * The timestamp when the tag alias was created
+   * @nullable
+   */
+  created_at: Date | null;
+  /**
+   * The timestamp when the tag alias was last updated
+   * @nullable
+   */
+  updated_at: Date | null;
   /** The reason for creating the tag alias */
   reason?: string;
   /** The ID of the user who created the tag alias */
@@ -26,10 +32,16 @@ export interface TagAlias {
    * @nullable
    */
   approver_id?: number | null;
-  /** The ID of the associated forum post */
-  forum_post_id?: number;
-  /** The ID of the associated forum topic */
-  forum_topic_id?: number;
+  /**
+   * The ID of the associated forum post
+   * @nullable
+   */
+  forum_post_id?: number | null;
+  /**
+   * The ID of the associated forum topic
+   * @nullable
+   */
+  forum_topic_id?: number | null;
   /** The number of posts associated with the tag alias */
   post_count?: number;
 }

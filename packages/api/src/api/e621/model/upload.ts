@@ -11,8 +11,11 @@ import type { PostRating } from './postRating';
 export interface Upload {
   /** The unique ID of the upload */
   id: number;
-  /** The source URL of the upload, if provided */
-  source: string;
+  /**
+   * The source URL of the upload, if provided
+   * @nullable
+   */
+  source: string | null;
   rating: PostRating;
   /** The ID of the user who uploaded the content */
   uploader_id: number;
@@ -44,16 +47,31 @@ export interface Upload {
    * @nullable
    */
   parent_id?: number | null;
-  /** The MD5 hash of the file */
-  md5?: string;
-  /** The file extension (e.g., jpg, png, webm) */
-  file_ext: string;
-  /** The size of the file in bytes */
-  file_size: number;
-  /** The width of the uploaded image in pixels */
-  image_width: number;
-  /** The height of the uploaded image in pixels */
-  image_height: number;
+  /**
+   * The MD5 hash of the file
+   * @nullable
+   */
+  md5?: string | null;
+  /**
+   * The file extension (e.g., jpg, png, webm)
+   * @nullable
+   */
+  file_ext: string | null;
+  /**
+   * The size of the file in bytes
+   * @nullable
+   */
+  file_size: number | null;
+  /**
+   * The width of the uploaded image in pixels
+   * @nullable
+   */
+  image_width: number | null;
+  /**
+   * The height of the uploaded image in pixels
+   * @nullable
+   */
+  image_height: number | null;
   /** A description of the uploaded content */
   description?: string;
   /** The username of the uploader */

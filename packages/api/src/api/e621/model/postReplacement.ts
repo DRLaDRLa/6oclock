@@ -34,16 +34,19 @@ export interface PostReplacement {
   image_width: number;
   /** The MD5 hash of the replacement file */
   md5: string;
-  /** The source URLs for the replacement, separated by newlines */
-  source: string;
-  /** The name of the replacement file */
-  file_name: string;
+  /**
+   * The source URLs for the replacement, separated by newlines
+   * @nullable
+   */
+  source: string | null;
+  /**
+   * The name of the replacement file
+   * @nullable
+   */
+  file_name: string | null;
   status: PostReplacementStatus;
   /** The reason for the replacement request */
   reason: string;
-  /**
-   * The position of this replacement in the post's replacement history
-   * @nullable
-   */
-  sequence_number?: number | null;
+  /** The position of this replacement in the post's replacement history */
+  sequence_number?: number;
 }

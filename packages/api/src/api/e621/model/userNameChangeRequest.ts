@@ -19,10 +19,16 @@ export interface UserNameChangeRequest {
    * @nullable
    */
   approver_id?: number | null;
-  /** The user's original name */
-  original_name: string;
-  /** The requested new name */
-  desired_name: string;
+  /**
+   * The user's original name
+   * @nullable
+   */
+  original_name: string | null;
+  /**
+   * The requested new name
+   * @nullable
+   */
+  desired_name: string | null;
   /**
    * The reason for the name change
    * @nullable

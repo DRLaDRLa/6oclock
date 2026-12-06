@@ -3,7 +3,7 @@
  * e621 API
  * e621ng d872fa21eb271e8038188cd7a9fb4b676af395f9
  */
-import type { PostRating } from './postRating';
+import type { PostVersionRating } from './postVersionRating';
 
 /**
  * A version of a post, representing changes made to the post.
@@ -21,16 +21,23 @@ export interface PostVersion {
   updater_id?: number;
   /** The timestamp when the post version was updated */
   updated_at: Date;
-  rating?: PostRating;
+  /** @nullable */
+  rating?: PostVersionRating;
   /**
    * The ID of the parent post, if applicable
    * @nullable
    */
   parent_id?: number | null;
-  /** The source URL associated with the post version */
-  source?: string;
-  /** The description of the post version */
-  description?: string;
+  /**
+   * The source URL associated with the post version
+   * @nullable
+   */
+  source?: string | null;
+  /**
+   * The description of the post version
+   * @nullable
+   */
+  description?: string | null;
   /**
    * The reason for the update, if applicable
    * @nullable

@@ -13,8 +13,8 @@ export class ModActionEntity extends LabelLink {
   @PrimaryColumn({ type: 'int' })
   id: number;
 
-  @Column({ type: 'int' })
-  creatorId: number;
+  @Column({ type: 'int', nullable: true })
+  creatorId: number | null;
 
   @Column({ type: 'timestamptz' })
   createdAt: Date;
@@ -24,8 +24,8 @@ export class ModActionEntity extends LabelLink {
 
   // We intentionally use a text instead of an enum here, because mod actions can be added or removed over time.
   // We do not want a future sync to fail on insertion because of restrictive checks.
-  @Column({ type: 'text' })
-  action: ModActionAction;
+  @Column({ type: 'text', nullable: true })
+  action: ModActionAction | null;
 
   @Column({ type: 'json' })
   values: Record<string, unknown>;

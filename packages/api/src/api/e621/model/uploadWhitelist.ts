@@ -10,10 +10,16 @@
 export interface UploadWhitelist {
   /** The unique ID of the whitelist entry */
   id: number;
-  /** The domain pattern */
-  domain?: string;
-  /** The path pattern */
-  path?: string;
+  /**
+   * The domain pattern
+   * @nullable
+   */
+  domain?: string | null;
+  /**
+   * The path pattern
+   * @nullable
+   */
+  path?: string | null;
   /**
    * Note about the whitelist entry
    * @nullable

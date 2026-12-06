@@ -10,8 +10,11 @@ export interface BulkUpdateRequest {
   id: number;
   /** The ID of the user who created the request */
   user_id: number;
-  /** The ID of the forum topic associated with the request */
-  forum_topic_id?: number;
+  /**
+   * The ID of the forum topic associated with the request
+   * @nullable
+   */
+  forum_topic_id?: number | null;
   /** The script content of the bulk update request */
   script: string;
   status: BulkUpdateRequestStatus;
@@ -24,8 +27,14 @@ export interface BulkUpdateRequest {
    * @nullable
    */
   approver_id?: number | null;
-  /** The ID of the forum post associated with the request */
-  forum_post_id?: number;
-  /** The title of the bulk update request */
-  title: string;
+  /**
+   * The ID of the forum post associated with the request
+   * @nullable
+   */
+  forum_post_id?: number | null;
+  /**
+   * The title of the bulk update request
+   * @nullable
+   */
+  title: string | null;
 }

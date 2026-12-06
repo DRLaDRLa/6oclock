@@ -22,8 +22,11 @@ export interface UserFeedback {
   category: UserFeedbackCategory;
   /** The last time the feedback was updated */
   updated_at: Date;
-  /** The ID of the user who last updated the feedback */
-  updater_id: number;
+  /**
+   * The ID of the user who last updated the feedback
+   * @nullable
+   */
+  updater_id: number | null;
   /** Whether the feedback is deleted */
   is_deleted: boolean;
 }

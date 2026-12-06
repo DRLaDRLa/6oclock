@@ -14,8 +14,11 @@ export interface Artist {
   creator_id: number;
   /** Whether the artist is active */
   is_active: boolean;
-  /** Whether the artist page is locked for editing */
-  is_locked: boolean;
+  /**
+   * Whether the artist page is locked for editing
+   * @nullable
+   */
+  is_locked: boolean | null;
   /** Alternative names for the artist */
   other_names: string[];
   /** The name of the artist group or circle */

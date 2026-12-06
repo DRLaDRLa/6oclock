@@ -38,8 +38,8 @@ export class FlagEntity extends LabelLink {
   @Column({ type: 'boolean' })
   isResolved: boolean;
 
-  @Column({ type: 'text' })
-  reason: string;
+  @Column({ type: 'text', nullable: true })
+  reason: string | null;
 
   @Column({ type: 'text', nullable: true })
   note: string | null;
@@ -48,8 +48,8 @@ export class FlagEntity extends LabelLink {
   @Index()
   createdAt: Date;
 
-  @Column({ type: 'timestamptz' })
-  updatedAt: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  updatedAt: Date | null;
 }
 
 export class FlagLabelEntity extends LabelEntity {

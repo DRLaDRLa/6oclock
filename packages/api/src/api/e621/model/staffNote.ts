@@ -16,8 +16,11 @@ export interface StaffNote {
   creator_id: number;
   /** The ID of the staff member who last updated the note */
   updater_id?: number;
-  /** The body text of the staff note */
-  body: string;
+  /**
+   * The body text of the staff note
+   * @nullable
+   */
+  body: string | null;
   /** Whether the staff note has been deleted */
   is_deleted: boolean;
   /** When the staff note was created */

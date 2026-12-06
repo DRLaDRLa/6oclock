@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { startOfDay, sub } from 'date-fns';
-import { PostEventAction, TicketStatus } from 'src/api';
+import { ModActionAction, PostEventAction, TicketStatus } from 'src/api';
 import { Cacheable } from 'src/app/browser.module';
 import { getUserLevelFromString } from 'src/auth/auth.level';
 import {
@@ -51,6 +51,11 @@ import {
   isPostEventAction,
   toScore,
 } from './performance-metric.dto';
+
+type AttributedModAction = ModActionEntity & {
+  creatorId: number;
+  action: ModActionAction;
+};
 
 @Injectable()
 export class PerformanceMetricService {
@@ -327,21 +332,26 @@ export class PerformanceMetricService {
         companion.riders.some((rider) => actionKeys.includes(rider)),
       );
       for (const companion of companions) sources.add(companion.anchor);
-      const actions = await this.modActionRepository.find({
-        where: {
-          createdAt: range.find(),
-          action: In([...sources]),
-          creatorId: only,
-        },
-        select: ['creatorId', 'action', 'createdAt', 'values'],
-      });
+      const actions = (
+        await this.modActionRepository.find({
+          where: {
+            createdAt: range.find(),
+            action: In([...sources]),
+            creatorId: only,
+          },
+          select: ['creatorId', 'action', 'createdAt', 'values'],
+        })
+      ).filter(
+        (action): action is AttributedModAction =>
+          action.creatorId !== null && action.action !== null,
+      );
       const anchors = new Map(
         companions.map((companion) => [
           companion,
           actions.filter((action) => action.action === companion.anchor),
         ]),
       );
-      const ridesAlong = (action: ModActionEntity): boolean =>
+      const ridesAlong = (action: AttributedModAction): boolean =>
         companions.some(
           (companion) =>
             companion.riders.includes(action.action) &&

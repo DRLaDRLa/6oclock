@@ -30,8 +30,8 @@ export class BulkUpdateRequestEntity extends LabelLink {
   @Column({ type: 'int', nullable: true })
   forumPostId: number | null;
 
-  @Column({ type: 'text' })
-  title: string;
+  @Column({ type: 'text', nullable: true })
+  title: string | null;
 
   @Column({ type: 'text' })
   script: string;

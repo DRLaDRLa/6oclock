@@ -30,8 +30,8 @@ export class TicketEntity extends LabelLink {
   @Column({ type: 'simple-enum', enum: TicketQtype })
   qtype: TicketQtype;
 
-  @Column({ type: 'text' })
-  reason: string;
+  @Column({ type: 'text', nullable: true })
+  reason: string | null;
 
   @Column({ type: 'text', nullable: true })
   reportReason: string | null;

@@ -14,6 +14,10 @@ export interface TagRelationshipState {
   errorMessage: string | null;
 }
 
+export const hasCreationDate = <T extends { created_at: Date | null }>(
+  item: T,
+): item is T & { created_at: Date } => item.created_at !== null;
+
 const ERROR_PREFIX = 'error: ';
 
 export const parseTagRelationshipStatus = (

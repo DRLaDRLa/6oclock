@@ -13,10 +13,16 @@ export interface TagImplication {
   /** The name of the consequent tag */
   consequent_name: string;
   status: TagImplicationStatus;
-  /** The timestamp when the tag implication was created */
-  created_at: Date;
-  /** The timestamp when the tag implication was last updated */
-  updated_at: Date;
+  /**
+   * The timestamp when the tag implication was created
+   * @nullable
+   */
+  created_at: Date | null;
+  /**
+   * The timestamp when the tag implication was last updated
+   * @nullable
+   */
+  updated_at: Date | null;
   /** The reason for creating the tag implication */
   reason?: string;
   /** The ID of the user who created the tag implication */
@@ -26,10 +32,19 @@ export interface TagImplication {
    * @nullable
    */
   approver_id?: number | null;
-  /** The ID of the associated forum post */
-  forum_post_id?: number;
-  /** The ID of the associated forum topic */
-  forum_topic_id?: number;
-  /** A list of descendant tag names derived from this implication */
-  descendant_names?: string[];
+  /**
+   * The ID of the associated forum post
+   * @nullable
+   */
+  forum_post_id?: number | null;
+  /**
+   * The ID of the associated forum topic
+   * @nullable
+   */
+  forum_topic_id?: number | null;
+  /**
+   * A list of descendant tag names derived from this implication
+   * @nullable
+   */
+  descendant_names?: string[] | null;
 }

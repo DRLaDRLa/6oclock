@@ -11,6 +11,7 @@ import {
   LoopGuard,
   PartialDateRange,
   convertKeysToCamelCase,
+  hasCreationDate,
   logContiguityGaps,
   logOrderFetch,
   logOrderResult,
@@ -79,10 +80,11 @@ export class TagImplicationSyncWorker {
           ),
         );
 
-        results.push(...result);
+        const dated = result.filter(hasCreationDate);
+        results.push(...dated);
 
         const stored = await this.tagImplicationSyncService.save(
-          result.map((implication) =>
+          dated.map((implication) =>
             TagImplicationEntity.fromTagImplication(implication),
           ),
         );
@@ -162,13 +164,15 @@ export class TagImplicationSyncWorker {
         );
 
         const updated = await this.tagImplicationSyncService.countUpdated(
-          result.map(convertKeysToCamelCase),
+          result.filter(hasCreationDate).map(convertKeysToCamelCase),
         );
 
         await this.tagImplicationSyncService.save(
-          result.map((implication) =>
-            TagImplicationEntity.fromTagImplication(implication),
-          ),
+          result
+            .filter(hasCreationDate)
+            .map((implication) =>
+              TagImplicationEntity.fromTagImplication(implication),
+            ),
         );
 
         this.logger.log(`Found ${updated} updated tag implications`);

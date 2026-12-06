@@ -3,7 +3,7 @@
  * e621 API
  * e621ng d872fa21eb271e8038188cd7a9fb4b676af395f9
  */
-import type { TakedownStatus } from './takedownStatus';
+import type { TakedownStatusProperty } from './takedownStatusProperty';
 
 /**
  * A takedown request. Most fields are hidden from non-staff users.
@@ -11,7 +11,8 @@ import type { TakedownStatus } from './takedownStatus';
 export interface Takedown {
   /** The unique ID of the takedown */
   id: number;
-  status: TakedownStatus;
+  /** @nullable */
+  status: TakedownStatusProperty;
   /**
    * The ID of the approving user
    * @nullable

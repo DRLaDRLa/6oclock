@@ -14500,6 +14500,7 @@ components:
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The last time the post was updated'
         file:
           $ref: '#/components/schemas/File'
@@ -14871,6 +14872,7 @@ components:
           description: "The user's access level (textual description)"
         avatar_id:
           type: 'integer'
+          nullable: true
           description: "The ID of the user's avatar image"
         is_verified:
           type: 'boolean'
@@ -14942,6 +14944,7 @@ components:
           description: "The user's access level (textual description)"
         avatar_id:
           type: 'integer'
+          nullable: true
           description: "The ID of the user's avatar image"
         is_verified:
           type: 'boolean'
@@ -14972,6 +14975,7 @@ components:
           description: 'The ID of the user who created the ticket'
         reason:
           type: 'string'
+          nullable: true
           description: 'The reason for the ticket'
         disp_id:
           type: 'integer'
@@ -15101,6 +15105,7 @@ components:
           description: 'The last time the feedback was updated'
         updater_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the user who last updated the feedback'
         is_deleted:
           type: 'boolean'
@@ -15154,6 +15159,7 @@ components:
           description: 'The unique ID of the upload'
         source:
           type: 'string'
+          nullable: true
           description: 'The source URL of the upload, if provided'
         rating:
           $ref: '#/components/schemas/PostRating'
@@ -15192,18 +15198,23 @@ components:
           description: 'The ID of the parent post, if applicable'
         md5:
           type: 'string'
+          nullable: true
           description: 'The MD5 hash of the file'
         file_ext:
           type: 'string'
+          nullable: true
           description: 'The file extension (e.g., jpg, png, webm)'
         file_size:
           type: 'integer'
+          nullable: true
           description: 'The size of the file in bytes'
         image_width:
           type: 'integer'
+          nullable: true
           description: 'The width of the uploaded image in pixels'
         image_height:
           type: 'integer'
+          nullable: true
           description: 'The height of the uploaded image in pixels'
         description:
           type: 'string'
@@ -15293,6 +15304,7 @@ components:
           description: 'The ID of the post that the flag is related to'
         reason:
           type: 'string'
+          nullable: true
           description: 'The reason for the flag'
         creator_id:
           type: 'integer'
@@ -15303,6 +15315,7 @@ components:
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the post flag was last updated'
         is_deletion:
           type: 'boolean'
@@ -15396,16 +15409,20 @@ components:
           format: 'date-time'
           description: 'The timestamp when the post version was updated'
         rating:
-          $ref: '#/components/schemas/PostRating'
+          allOf:
+            - $ref: '#/components/schemas/PostRating'
+          nullable: true
         parent_id:
           type: 'integer'
           nullable: true
           description: 'The ID of the parent post, if applicable'
         source:
           type: 'string'
+          nullable: true
           description: 'The source URL associated with the post version'
         description:
           type: 'string'
+          nullable: true
           description: 'The description of the post version'
         reason:
           type: 'string'
@@ -15513,9 +15530,11 @@ components:
           description: 'The MD5 hash of the replacement file'
         source:
           type: 'string'
+          nullable: true
           description: 'The source URLs for the replacement, separated by newlines'
         file_name:
           type: 'string'
+          nullable: true
           description: 'The name of the replacement file'
         status:
           $ref: '#/components/schemas/PostReplacementStatus'
@@ -15524,7 +15543,6 @@ components:
           description: 'The reason for the replacement request'
         sequence_number:
           type: 'integer'
-          nullable: true
           description: "The position of this replacement in the post's replacement history"
     ModAction:
       type: 'object'
@@ -15542,6 +15560,7 @@ components:
           description: 'The unique ID of the moderation action'
         creator_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the user who performed the moderation action'
         created_at:
           type: 'string'
@@ -15552,7 +15571,9 @@ components:
           format: 'date-time'
           description: 'The timestamp when the moderation action was last updated'
         action:
-          $ref: '#/components/schemas/ModActionAction'
+          allOf:
+            - $ref: '#/components/schemas/ModActionAction'
+          nullable: true
         values:
           $ref: '#/components/schemas/ModActionValues'
     BulkUpdateRequest:
@@ -15574,6 +15595,7 @@ components:
           description: 'The ID of the user who created the request'
         forum_topic_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the forum topic associated with the request'
         script:
           type: 'string'
@@ -15594,9 +15616,11 @@ components:
           description: 'The ID of the user who approved the request, if applicable'
         forum_post_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the forum post associated with the request'
         title:
           type: 'string'
+          nullable: true
           description: 'The title of the bulk update request'
     TagAlias:
       type: 'object'
@@ -15623,10 +15647,12 @@ components:
         created_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag alias was created'
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag alias was last updated'
         reason:
           type: 'string'
@@ -15640,9 +15666,11 @@ components:
           description: 'The ID of the user who approved the tag alias, if applicable'
         forum_post_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum post'
         forum_topic_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum topic'
         post_count:
           type: 'integer'
@@ -15672,10 +15700,12 @@ components:
         created_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag implication was created'
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
           description: 'The timestamp when the tag implication was last updated'
         reason:
           type: 'string'
@@ -15689,12 +15719,15 @@ components:
           description: 'The ID of the user who approved the tag implication, if applicable'
         forum_post_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum post'
         forum_topic_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the associated forum topic'
         descendant_names:
           type: 'array'
+          nullable: true
           items:
             type: 'string'
           description: 'A list of descendant tag names derived from this implication'
@@ -15751,6 +15784,7 @@ components:
           description: 'Whether the artist is active'
         is_locked:
           type: 'boolean'
+          nullable: true
           description: 'Whether the artist page is locked for editing'
         other_names:
           type: 'array'
@@ -15958,6 +15992,7 @@ components:
           description: 'The ID of the parent blip if this is a response'
         is_deleted:
           type: 'boolean'
+          nullable: true
           description: 'Whether the blip is deleted'
         created_at:
           type: 'string'
@@ -16510,6 +16545,7 @@ components:
           description: 'The username of the pool creator'
         description:
           type: 'string'
+          nullable: true
           description: 'The pool description'
         is_active:
           type: 'boolean'
@@ -16567,6 +16603,7 @@ components:
           description: 'Post IDs removed in this version'
         updater_id:
           type: 'integer'
+          nullable: true
           description: 'The ID of the user who made this version'
         description:
           type: 'string'
@@ -16702,7 +16739,9 @@ components:
           type: 'integer'
           description: 'The ID of the disapproving user'
         reason:
-          $ref: '#/components/schemas/PostDisapprovalReason'
+          allOf:
+            - $ref: '#/components/schemas/PostDisapprovalReason'
+          nullable: true
         message:
           type: 'string'
           nullable: true
@@ -16874,9 +16913,11 @@ components:
           description: 'The ID of the approving moderator'
         original_name:
           type: 'string'
+          nullable: true
           description: "The user's original name"
         desired_name:
           type: 'string'
+          nullable: true
           description: 'The requested new name'
         change_reason:
           type: 'string'
@@ -17180,6 +17221,7 @@ components:
           description: 'The ID of the staff member who last updated the note'
         body:
           type: 'string'
+          nullable: true
           description: 'The body text of the staff note'
         is_deleted:
           type: 'boolean'
@@ -17278,7 +17320,9 @@ components:
           type: 'integer'
           description: 'The unique ID of the takedown'
         status:
-          $ref: '#/components/schemas/TakedownStatus'
+          allOf:
+            - $ref: '#/components/schemas/TakedownStatus'
+          nullable: true
         approver_id:
           type: 'integer'
           nullable: true
@@ -17390,9 +17434,11 @@ components:
           description: 'The unique ID of the whitelist entry'
         domain:
           type: 'string'
+          nullable: true
           description: 'The domain pattern'
         path:
           type: 'string'
+          nullable: true
           description: 'The path pattern'
         note:
           type: 'string'
@@ -17729,6 +17775,7 @@ components:
         updated_at:
           type: 'string'
           format: 'date-time'
+          nullable: true
         change_seq:
           type: 'integer'
         files:

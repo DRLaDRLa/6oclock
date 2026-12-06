@@ -14,8 +14,11 @@ export interface Ticket {
   id: number;
   /** The ID of the user who created the ticket */
   creator_id: number;
-  /** The reason for the ticket */
-  reason: string;
+  /**
+   * The reason for the ticket
+   * @nullable
+   */
+  reason: string | null;
   /** The ID of the reported content associated with the ticket */
   disp_id: number;
   qtype: TicketQtype;

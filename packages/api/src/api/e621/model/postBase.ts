@@ -16,7 +16,8 @@ import type { PostStats } from './postStats';
 export interface PostBase {
   id: number;
   created_at: Date;
-  updated_at: Date;
+  /** @nullable */
+  updated_at: Date | null;
   change_seq: number;
   files: PostFiles;
   uploader_id: number;
